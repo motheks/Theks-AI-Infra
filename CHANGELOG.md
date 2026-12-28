@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.4.0](https://github.com/motheks/Theks-AI-Infra/compare/v0.3.1...v0.4.0) (2026-12-28)
+
+
+### Features
+
+* **deps:** propose version pins and release digests for manual merge ([6bf8a51](https://github.com/motheks/Theks-AI-Infra/commit/6bf8a514ab9c500e182fbc01675cf66f12b843fa77fbe8658beb50effcd2546c))
+* manage dependency pins and stage opt-in AI Memory pilot ([1b0d3bf](https://github.com/motheks/Theks-AI-Infra/commit/1b0d3bf22ea4f9709b5d16a87362c38ba03ad43d3e0e17cd25e05b7de51546ab))
+* managed dependencies and AI Memory pilot (0.4.0) ([7369080](https://github.com/motheks/Theks-AI-Infra/commit/7369080b4570076ac13fc447a7cf5ae849e37eef2bebebed4cf488087df403c6))
+
+
+### Bug Fixes
+
+* **ci:** resolve event ref and verify exact commit before validation ([5e60a20](https://github.com/motheks/Theks-AI-Infra/commit/5e60a20d88e830b2898b376b9de7d89c2e4504b4bdb65592582851134b4c899f))
+* **ci:** select Git object format from event SHA ([7a318ec](https://github.com/motheks/Theks-AI-Infra/commit/7a318ec4baf3652173e4456f0202d7959e0e8652032879e0c1cb8a9bcaa11912))
+* support public HTTPS installation and update (v0.3.1) ([3df0b46](https://github.com/motheks/Theks-AI-Infra/commit/3df0b46246f0681aad75953e4db3ec320ac4abbd672831200ee605f4e297b44e))
+
 ## 0.4.0
 
 - Centralize version pins for Skills CLI, Context Mode and AI Memory; monitor OpenAgentsControl without modifying project installations.

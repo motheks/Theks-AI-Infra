@@ -5,8 +5,27 @@
   "license": "Apache-2.0",
   "description": "Theks shared AI engineering infrastructure and setup CLI",
   "type": "module",
-  "bin": { "theks-ai-infra": "./bin/theks-ai-infra.mjs" },
-  "engines": { "node": ">=20" },
-  "files": ["bin", "scripts", "skills", "agents", "integrations", "README.md", "README.pt-BR.md", "CHANGELOG.md", "LICENSE", "NOTICE"],
-  "scripts": { "test": "node --test", "validate": "node scripts/validate.mjs", "review:check": "node scripts/pr-review.mjs" }
+  "bin": {
+    "theks-ai-infra": "./bin/theks-ai-infra.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "files": [
+    "bin",
+    "scripts",
+    "skills",
+    "agents",
+    "integrations",
+    "README.md",
+    "README.pt-BR.md",
+    "CHANGELOG.md",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "scripts": {
+    "test": "node --test",
+    "validate": "node scripts/validate.mjs",
+    "review:check": "node scripts/pr-review.mjs"
+  }
 }
