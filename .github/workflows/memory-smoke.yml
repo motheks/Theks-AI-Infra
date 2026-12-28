@@ -1,0 +1,51 @@
+name: AI Memory release smoke
+on:
+  pull_request:
+    paths:
+      - 'bin/memory.mjs'
+      - 'bin/dependencies.mjs'
+      - 'integrations/dependencies/lock.json'
+      - 'bin/theks-ai-infra.mjs'
+      - '.github/workflows/memory-smoke.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    if: github.repository == 'motheks/Theks-AI-Infra' && (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' || github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Select Git object format
+        id: git_format
+        shell: bash
+        run: |
+          if [[ "$GITHUB_SHA" =~ ^[0-9a-f]{64}$ ]]; then
+            echo "format=sha256" >> "$GITHUB_OUTPUT"
+          elif [[ "$GITHUB_SHA" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "format=sha1" >> "$GITHUB_OUTPUT"
+          else
+            exit 1
+          fi
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        env:
+          GIT_DEFAULT_HASH: ${{ steps.git_format.outputs.format }}
+        with:
+          ref: ${{ github.ref }}
+          persist-credentials: false
+      - name: Verify exact event revision
+        run: test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - uses: actions/setup-node@2028fbc5c25fe9cf00d9f06a71cc4710d4507903 # v6.0.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Stage and inspect verified release in a disposable home
+        shell: bash
+        run: |
+          export HOME="$RUNNER_TEMP/theks-memory-pilot"
+          mkdir -p "$HOME"
+          node bin/theks-ai-infra.mjs memory install
+          node bin/theks-ai-infra.mjs memory doctor
+          version=$(node -e "console.log(JSON.parse(require('fs').readFileSync('integrations/dependencies/lock.json','utf8')).dependencies['ai-memory'].version)")
+          "$HOME/.local/share/theks-ai-infra/ai-memory/$version/ai-memory" --version
+          test ! -e "$HOME/.config/opencode"

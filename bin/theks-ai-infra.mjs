@@ -3,11 +3,14 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { homedir } from 'node:os';
 import { realpathSync } from 'node:fs';
+import { dependencies, packageSpec } from './dependencies.mjs';
+import { memoryCommand } from './memory.mjs';
 import { commandTemplate, reconcileCommands } from './project-commands.mjs';
 
 export const SOURCE = 'https://github.com/motheks/Theks-AI-Infra.git';
 export const SOURCE_SELECTOR = 'motheks/Theks-AI-Infra';
-export const CONTEXT_MODE = '2.2.25';
+export const CONTEXT_MODE = dependencies['context-mode'].version;
+export const SKILLS_PACKAGE = packageSpec('skills');
 export const MIN_NODE = [24, 15, 0];
 
 export function compatible(version) {
@@ -21,6 +24,11 @@ export function compatible(version) {
 export function parseArgs(argv) {
   if (argv.length === 0 || argv.includes('--help') || argv.includes('-h')) return { command: 'help' };
   const [command, ...flags] = argv;
+  if (command === 'memory') {
+    const [action = 'plan', ...options] = flags;
+    if (!['plan','install','doctor'].includes(action) || options.some(f => f !== '--dry-run')) throw Error('Memory supports plan, install or doctor [--dry-run].');
+    return { command, action, dryRun: options.includes('--dry-run') };
+  }
   const allowed = new Set(['--setup-node', '--skills-only', '--dry-run']);
   if (['onboard', 'sync'].includes(command)) {
     if (flags.some(f => !['--dry-run', '--run'].includes(f))) throw Error('Project workflow supports --run or --dry-run.');
@@ -62,7 +70,7 @@ function runPackage(pkg, binary, args, options) {
 }
 
 function help() {
-  console.log(`Theks AI Infra v0.3.1\nUsage: theks-ai-infra <install|update|doctor> [--setup-node] [--skills-only] [--dry-run]\n       theks-ai-infra <onboard|sync> [--run|--dry-run]\n\ninstall: install skills, Context Mode and global project workflow commands.\nupdate: update only Theks skills and reconcile Context Mode and commands.\ndoctor: inspect versions, skills, commands and Context Mode without repair prompts.\nonboard/sync: show the project workflow; --run invokes OpenCode for a read-only proposal, without automatic approval. In Orca use /theks-onboard or /theks-sync to approve and apply a plan.\n--setup-node: explicit Linux/WSL user-scope Node 24 provisioning with NVM; may set default for new shells.\n--skills-only: omit Context Mode and command installation/diagnostics.\n--dry-run: show plan without making changes.\nRun as the coding-agent user, using public HTTPS (no SSH key required). No sudo.`);
+  console.log(`Theks AI Infra v0.4.0\nUsage: theks-ai-infra <install|update|doctor> [--setup-node] [--skills-only] [--dry-run]\n       theks-ai-infra <onboard|sync> [--run|--dry-run]\n       theks-ai-infra memory <plan|install|doctor> [--dry-run]\n\ninstall: install skills, Context Mode and global project workflow commands.\nupdate: update only Theks skills and reconcile Context Mode and commands.\nmemory: explicitly stage or verify the pinned AI Memory Linux/WSL release binary; no activation or hooks.\ndoctor: inspect versions, skills, commands and Context Mode without repair prompts.\nonboard/sync: show the project workflow; --run invokes OpenCode for a read-only proposal, without automatic approval. In Orca use /theks-onboard or /theks-sync to approve and apply a plan.\n--setup-node: explicit Linux/WSL user-scope Node 24 provisioning with NVM; may set default for new shells.\n--skills-only: omit Context Mode and command installation/diagnostics.\n--dry-run: show plan without making changes.\nRun as the coding-agent user, using public HTTPS (no SSH key required). No sudo.`);
 }
 
 function plan(o) {
@@ -76,10 +84,11 @@ function plan(o) {
   return steps;
 }
 
-function main() {
+async function main() {
   const o = parseArgs(process.argv.slice(2));
   if (o.command === 'help') return help();
-  console.log(`Theks AI Infra 0.3.1 | Node ${process.version}`);
+  console.log(`Theks AI Infra 0.4.0 | Node ${process.version}`);
+  if (o.command === 'memory') return memoryCommand(o.action, { dryRun: o.dryRun });
   if (['onboard', 'sync'].includes(o.command)) {
     const template = commandTemplate(`theks-${o.command}`).replace(/^---\n[\s\S]*?\n---\n/, '').trim();
     if (!o.run || o.dryRun) {
@@ -98,9 +107,9 @@ function main() {
     command('bash', [bootstrap, fileURLToPath(import.meta.url), ...process.argv.slice(2)]);
     return;
   }
-  if (o.command === 'install') runPackage('skills', 'skills', ['add',SOURCE,'--global','--agent','opencode','--skill','*','--yes']);
-  if (o.command === 'update') runPackage('skills', 'skills', ['update','--global','--source',SOURCE_SELECTOR,'--discover','--yes']);
-  runPackage('skills', 'skills', ['list','--global']);
+  if (o.command === 'install') runPackage(SKILLS_PACKAGE, 'skills', ['add',SOURCE,'--global','--agent','opencode','--skill','*','--yes']);
+  if (o.command === 'update') runPackage(SKILLS_PACKAGE, 'skills', ['update','--global','--source',SOURCE_SELECTOR,'--discover','--yes']);
+  runPackage(SKILLS_PACKAGE, 'skills', ['list','--global']);
   if (o.skillsOnly) return;
   const plugins = command('opencode', ['plugin','list'], { capture: true });
   const installed = installedContextVersion(plugins);
@@ -116,5 +125,5 @@ function main() {
 }
 
 if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))) {
-  try { main(); } catch (e) { console.error(`Theks AI Infra: ${e.message}`); process.exitCode = 1; }
+  main().catch(e => { console.error(`Theks AI Infra: ${e.message}`); process.exitCode = 1; });
 }

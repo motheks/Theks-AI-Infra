@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.0
+
+- Centralize version pins for Skills CLI, Context Mode and AI Memory; monitor OpenAgentsControl without modifying project installations.
+- Add opt-in Linux/WSL versioned AI Memory binary staging using published SHA-256 hashes; no service, MCP registration, hooks or migration by default.
+- Add daily release-metadata update PRs with proposed pins and AI Memory asset digests, without changing active main pins before merge.
+- Document solo-maintainer review policy and manual integration/rollback acceptance criteria.
+
 ## 0.3.1
 
 - Switch public distribution to HTTPS without requiring GitHub SSH credentials. Scope updates to the Theks repository and document migration of legacy SSH locks.
