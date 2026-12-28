@@ -1,6 +1,6 @@
 {
   "name": "@theks/ai-infra",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "private": true,
   "description": "Theks shared AI engineering infrastructure and setup CLI",
   "type": "module",

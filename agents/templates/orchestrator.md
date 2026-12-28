@@ -7,3 +7,4 @@
 5. Require `engineering-review-gate` when applicable; use existing reviewer/tester roles. Report actual results and blockers.
 6. For significant changes, use `context-management` and propose updates to existing project intelligence. Keep global skills separate from project facts.
 7. Load `context-efficiency` for long sessions, extensive tool output and multi-agent tasks. Use Context Mode when verified and permitted; preserve useful cache and required review evidence.
+8. Load `official-documentation` for technology decisions and specialist discovery; verify upstream source and version against project evidence, route only relevant references, and keep unverified claims out of permanent context.

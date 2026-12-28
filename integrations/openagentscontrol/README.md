@@ -4,6 +4,8 @@ Install shared skills once in each runtime using the root README. Keep OAC's ins
 
 ## Onboard a project
 
+With v0.3.0, use `/theks-onboard` and `/theks-sync` in the active OpenCode/Orca session. The global CLI installs the commands, not live project agents. Ensure `official-documentation` and `context-efficiency` are permitted by applicable agents. The onboarding plan must include official sources matched to the project's actual versions, with uncertainty clearly labeled. Reference the installed OpenCode/OAC schema before editing.
+
 1. Use `/build-context-system` if present in the installed OAC profile; otherwise use its existing orchestrator. Prompt: “Load the project-discovery skill, inspect this repository read-only, reuse existing documentation and roles, propose needed domain/technical specialists using the specialist and orchestrator templates, and await approval. Configure all applicable roles to load our shared skills. Verify actual discovery, routing, permissions and delegation without altering application files.”
 2. Prefer the current canonical context (`docs/brain`, `.opencode/context`, etc.) and its navigation. Configure ContextScout to find it without duplicating rules. Make both OpenAgent and OpenCoder use the same reviewed routing where present.
 3. Explicitly connect the named skills in agent workflows, verify that the host permits and actually loads them, and test a read-only sample task per critical role. Do not assume that global installation forces invocation.

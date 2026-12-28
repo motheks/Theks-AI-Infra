@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0
+
+- Add official-documentation skill with versioned upstream evidence and an adaptable source catalog.
+- Add global OpenCode `/theks-onboard` and `/theks-sync` workflows, installed by the unified CLI without overwriting user-edited commands.
+- Add plan-only CLI project workflows and connect specialist discovery, review and context maintenance to official documentation.
+- Document persistent-memory evaluation separately; no memory server or capture hooks are installed.
+
 ## 0.2.1
 
 - Fix nested npm execution: explicitly select the `skills` and `context-mode` packages, isolate inherited npm package/call configuration, and preserve SSH credentials and other environment settings.

@@ -3,6 +3,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { homedir } from 'node:os';
 import { realpathSync } from 'node:fs';
+import { commandTemplate, reconcileCommands } from './project-commands.mjs';
 
 export const SOURCE = 'git@github.com:motheks/Theks-AI-Infra.git';
 export const CONTEXT_MODE = '2.2.25';
@@ -20,6 +21,10 @@ export function parseArgs(argv) {
   if (argv.length === 0 || argv.includes('--help') || argv.includes('-h')) return { command: 'help' };
   const [command, ...flags] = argv;
   const allowed = new Set(['--setup-node', '--skills-only', '--dry-run']);
+  if (['onboard', 'sync'].includes(command)) {
+    if (flags.some(f => !['--dry-run', '--run'].includes(f))) throw Error('Project workflow supports --run or --dry-run.');
+    return { command, run: flags.includes('--run'), dryRun: flags.includes('--dry-run') };
+  }
   if (!['install', 'update', 'doctor'].includes(command) || flags.some(f => !allowed.has(f))) throw Error('Unknown command or option; use --help.');
   if (command === 'doctor' && flags.includes('--setup-node')) throw Error('doctor is read-only; use install --setup-node.');
   return { command, setupNode: flags.includes('--setup-node'), skillsOnly: flags.includes('--skills-only'), dryRun: flags.includes('--dry-run') };
@@ -56,7 +61,7 @@ function runPackage(pkg, binary, args, options) {
 }
 
 function help() {
-  console.log(`Theks AI Infra v0.2.1\nUsage: theks-ai-infra <install|update|doctor> [--setup-node] [--skills-only] [--dry-run]\n\ninstall: install global Theks skills + pinned Context Mode and validate.\nupdate: update only Theks skills (discover new ones), reconcile pinned Context Mode.\ndoctor: inspect versions, skill inventory and Context Mode without repair prompts.\n--setup-node: explicit Linux/WSL user-scope Node 24 provisioning with NVM; may set default for new shells.\n--skills-only: omit Context Mode setup/diagnostics.\n--dry-run: show plan without making changes.\nRun as the coding-agent user, using authorized Git SSH credentials. No sudo.`);
+  console.log(`Theks AI Infra v0.3.0\nUsage: theks-ai-infra <install|update|doctor> [--setup-node] [--skills-only] [--dry-run]\n       theks-ai-infra <onboard|sync> [--run|--dry-run]\n\ninstall: install skills, Context Mode and global project workflow commands.\nupdate: update only Theks skills and reconcile Context Mode and commands.\ndoctor: inspect versions, skills, commands and Context Mode without repair prompts.\nonboard/sync: show the project workflow; --run invokes OpenCode for a read-only proposal, without automatic approval. In Orca use /theks-onboard or /theks-sync to approve and apply a plan.\n--setup-node: explicit Linux/WSL user-scope Node 24 provisioning with NVM; may set default for new shells.\n--skills-only: omit Context Mode and command installation/diagnostics.\n--dry-run: show plan without making changes.\nRun as the coding-agent user, using authorized Git SSH credentials. No sudo.`);
 }
 
 function plan(o) {
@@ -66,13 +71,23 @@ function plan(o) {
   if (o.command === 'update') steps.push('Update/discover skills only from the Theks source');
   steps.push('List global skills');
   if (!o.skillsOnly) steps.push(o.command === 'doctor' ? 'Inspect Context Mode plugin and run doctor (no repair input)' : `Ensure Context Mode ${CONTEXT_MODE}, setup OpenCode, run doctor`);
+  if (!o.skillsOnly) steps.push(o.command === 'doctor' ? 'Check managed project commands' : 'Install/update managed global /theks-onboard and /theks-sync commands');
   return steps;
 }
 
 function main() {
   const o = parseArgs(process.argv.slice(2));
   if (o.command === 'help') return help();
-  console.log(`Theks AI Infra 0.2.1 | Node ${process.version}`);
+  console.log(`Theks AI Infra 0.3.0 | Node ${process.version}`);
+  if (['onboard', 'sync'].includes(o.command)) {
+    const template = commandTemplate(`theks-${o.command}`).replace(/^---\n[\s\S]*?\n---\n/, '').trim();
+    if (!o.run || o.dryRun) {
+      console.log(`Use /theks-${o.command} in your active OpenCode/Orca session for the approval workflow.\n\n${template}`);
+      return;
+    }
+    command('opencode', ['run', `${template}\n\nThis is a noninteractive plan-only run. Do not write project files or attempt to approve changes.`], { cwd: process.cwd() });
+    return;
+  }
   if (o.dryRun) return plan(o).forEach((v, i) => console.log(`${i + 1}. ${v}`));
   if (!compatible(process.version)) {
     if (!o.setupNode) throw Error('Node >=24.15.0 required. In Linux/WSL run install --setup-node (user scope), or select an existing compatible Node.');
@@ -94,6 +109,8 @@ function main() {
     runPackage(`context-mode@${CONTEXT_MODE}`, 'context-mode', ['setup','--yes','--agents','opencode']);
   } else if (installed !== CONTEXT_MODE) throw Error(`Context Mode version detected: ${installed ?? 'not installed'}; expected ${CONTEXT_MODE}. Run install (no automatic repair in doctor).`);
   runPackage(`context-mode@${CONTEXT_MODE}`, 'context-mode', ['doctor','--agents','opencode'], { stdin: 'ignore' });
+  const commands = reconcileCommands(undefined, { check: o.command === 'doctor' });
+  console.log(`OpenCode project commands verified: ${commands.map(n => `/${n}`).join(', ')}`);
   console.log('Validation complete. Restart/reopen the coding agent when safe; no service was restarted by this CLI.');
 }
 
