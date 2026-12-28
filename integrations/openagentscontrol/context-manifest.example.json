@@ -1,0 +1,8 @@
+{
+  "baseline": "REPLACE_WITH_REVIEWED_FULL_COMMIT_SHA",
+  "mappings": [
+    { "paths": ["app/Services/", "app/Models/"], "contexts": ["docs/brain/domain.md"] },
+    { "paths": ["database/migrations/", "config/database.php"], "contexts": ["docs/brain/database.md"] },
+    { "paths": ["routes/", "app/Http/"], "contexts": ["docs/brain/api.md"] }
+  ]
+}

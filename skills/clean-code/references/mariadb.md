@@ -1,0 +1,14 @@
+# MariaDB — engine-specific practices
+
+Read `relational-databases.md` first. Identify MariaDB version, storage engine (especially InnoDB), configuration, replication/Galera topology if present, and actual capabilities. MariaDB is not interchangeable with MySQL.
+
+- Check SQL modes, character sets/collations, case sensitivity, JSON representation, functions, generated columns, constraints and optimizer support against the exact MariaDB version. Do not assume MySQL JSON storage, authentication, GTID, replication or DDL syntax has identical semantics.
+- For InnoDB, consider clustered primary key design, secondary index write/storage cost, MVCC, transaction isolation, lock ranges and deadlock retries. Verify storage engine before relying on transactional behavior or foreign keys.
+- Start with `EXPLAIN`; MariaDB `ANALYZE` variants can execute statements. Use version-specific syntax and authorized representative workloads. Inspect estimates, access types, join order, actual metrics when available, slow queries and lock/transaction evidence. Do not enable expensive logging without assessing disk and privacy impact.
+- Online DDL support, algorithm and lock options differ by release, engine and operation. Assess metadata locks, table copies, disk usage, binlog and replication lag. Never promise no downtime. DDL may implicitly commit; do not rely on a transaction to roll it back.
+- Tune buffer pool, connections, temporary memory and I/O with actual workload and host/container resources. Avoid copying MySQL configuration templates or setting unsafe durability options to gain speed.
+- Choose `mariadb-dump` (or supported legacy name) or `mariadb-backup` according to requirements and version. For physical backups, follow the required prepare and restore procedure; do not use raw unprepared backup files. Verify binlog/PITR needs and test recovery.
+- Check supported upgrades, system table upgrade steps, authentication plugins, connectors and replication compatibility. Never reuse a MySQL data directory, physical backup or container volume as a presumed compatible MariaDB upgrade path. Use a validated migration plan.
+- If Galera is present, assess certification conflicts, cluster quorum, state transfer, flow control and version-specific maintenance. Do not apply single-node assumptions or restart a cluster blindly.
+
+Primary sources: [MariaDB Server docs](https://mariadb.com/docs/server/), [optimization](https://mariadb.com/docs/server/ha-and-performance/optimization-and-tuning), [EXPLAIN](https://mariadb.com/docs/server/reference/sql-statements/administrative-sql-statements/analyze-and-explain-statements/explain), [backup and restore](https://mariadb.com/docs/server/server-usage/backup-and-restore/backup-and-restore-overview), [MySQL migration and compatibility](https://mariadb.com/docs/server/server-management/install-and-upgrade-mariadb/migrating-to-mariadb/moving-from-mysql).

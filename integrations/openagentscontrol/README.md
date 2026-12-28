@@ -1,0 +1,13 @@
+# OpenAgentsControl integration
+
+Install shared skills once in each runtime using the root README. Keep OAC's installed agents and approval behavior. OAC currently has version-dependent configuration and older versions target OpenCode V1. Inspect the actual installed versions and paths before editing; do not copy V2 permissions to V1.
+
+## Onboard a project
+
+1. Use `/build-context-system` if present in the installed OAC profile; otherwise use its existing orchestrator. Prompt: “Load the project-discovery skill, inspect this repository read-only, reuse existing documentation and roles, propose needed domain/technical specialists using the specialist and orchestrator templates, and await approval. Configure all applicable roles to load our shared skills. Verify actual discovery, routing, permissions and delegation without altering application files.”
+2. Prefer the current canonical context (`docs/brain`, `.opencode/context`, etc.) and its navigation. Configure ContextScout to find it without duplicating rules. Make both OpenAgent and OpenCoder use the same reviewed routing where present.
+3. Explicitly connect the named skills in agent workflows, verify that the host permits and actually loads them, and test a read-only sample task per critical role. Do not assume that global installation forces invocation.
+4. Use existing CodeReviewer and TestEngineer for independent review; only create missing roles. Maintain least privilege and approval before edits. Project-specific roles are generated in the project, not installed from global skill folders.
+5. For context drift: adapt the example manifest to real project paths; set baseline to a reviewed full commit SHA. Invoke the root project's read-only drift helper as part of the project workflow, if authorized. Review and update canonical docs before advancing baseline through normal project review.
+
+This distribution includes guides and design templates, not live OAC modifications. There is no auto-generated agent config or scheduled drift check until the project-side integration is approved and tested.

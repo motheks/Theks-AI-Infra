@@ -1,0 +1,16 @@
+# PostgreSQL — engine-specific practices
+
+Read `relational-databases.md` first. Verify exact PostgreSQL major/minor, extensions, deployment topology and version-specific docs.
+
+- Understand MVCC: long transactions, idle-in-transaction sessions, replication slots and old snapshots can prevent cleanup or retain WAL. Inspect evidence before changing autovacuum, retention or killing sessions.
+- Use appropriate types (`numeric`, `timestamptz` where representing instants, `jsonb` when its semantics fit). Choose identity/sequence, constraints, and generated values to match version and contract. Do not store everything as JSON or text.
+- Use B-tree for typical equality/range/order workloads; evaluate GIN, GiST, BRIN, partial/expression or covering indexes for demonstrated access patterns and version support. Verify operator classes and predicate compatibility; do not add indexes indiscriminately.
+- Use estimated `EXPLAIN` before execution-based analysis. `EXPLAIN (ANALYZE, BUFFERS)` executes the query and can be expensive; prefer staging or authorized bounded reads. Never use write-analysis on production as a diagnostic. Compare estimates, actual rows, loops, I/O and statistics when available.
+- Check `pg_stat_activity`, `pg_locks`, `pg_stat_user_tables`, and installed/authorized `pg_stat_statements` as appropriate. Avoid exposing query texts with sensitive literals. Do not enable extensions or restart production merely to collect metrics.
+- Use transactions and isolation levels deliberately; account for serialization failures and deadlocks. Keep lock order consistent. For uniqueness/idempotency, use constraints and supported conflict-handling semantics instead of unsafe check-then-insert.
+- Schema changes can take strong locks even when fast. Verify rewrite/validation requirements; consider staged constraint validation and concurrent index creation when supported. `CREATE INDEX CONCURRENTLY` cannot run inside a transaction block and may leave an invalid index after failure; plan checks and cleanup with authorization.
+- Distinguish ordinary VACUUM/ANALYZE from VACUUM FULL, which rewrites relations and can take exclusive locks. Never use VACUUM FULL as routine maintenance or disable autovacuum to hide a symptom. Verify disk requirements and workload impact.
+- Assess pool sizing with server connection/memory limits and workload. Do not raise `work_mem` globally without considering per-operation and concurrent usage. Validate changes through measurements.
+- Use supported logical dumps/restores or physical backups plus WAL archiving for PITR as required. Verify server/client compatibility, roles, extensions, recovery timeline and restore test. Major-version upgrade needs a supported migration path, not simply a new container tag over an old data directory.
+
+Primary sources: [PostgreSQL documentation](https://www.postgresql.org/docs/), [EXPLAIN](https://www.postgresql.org/docs/current/using-explain.html), [locking](https://www.postgresql.org/docs/current/explicit-locking.html), [indexes](https://www.postgresql.org/docs/current/indexes.html), [routine vacuuming](https://www.postgresql.org/docs/current/routine-vacuuming.html), [backup and restore](https://www.postgresql.org/docs/current/backup.html). Switch to the installed major version in documentation before acting.
