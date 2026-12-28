@@ -1,0 +1,13 @@
+{
+  "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
+  "release-type": "node",
+  "include-component-in-tag": false,
+  "include-v-in-tag": true,
+  "bootstrap-sha": "31c894bbee7f78379cef0aefea1ae4dcce18fb93e85a4769888f3bde0d83b695",
+  "packages": {
+    ".": {
+      "package-name": "theks-ai-infra",
+      "release-as": "0.4.0"
+    }
+  }
+}
