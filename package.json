@@ -1,0 +1,11 @@
+{
+  "name": "@theks/ai-infra",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Theks shared AI engineering infrastructure and setup CLI",
+  "type": "module",
+  "bin": { "theks-ai-infra": "./bin/theks-ai-infra.mjs" },
+  "engines": { "node": ">=20" },
+  "files": ["bin", "scripts", "skills", "agents", "integrations", "README.md", "CHANGELOG.md"],
+  "scripts": { "test": "node --test", "validate": "node scripts/validate.mjs" }
+}

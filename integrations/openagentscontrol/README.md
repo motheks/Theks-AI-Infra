@@ -11,3 +11,5 @@ Install shared skills once in each runtime using the root README. Keep OAC's ins
 5. For context drift: adapt the example manifest to real project paths; set baseline to a reviewed full commit SHA. Invoke the root project's read-only drift helper as part of the project workflow, if authorized. Review and update canonical docs before advancing baseline through normal project review.
 
 This distribution includes guides and design templates, not live OAC modifications. There is no auto-generated agent config or scheduled drift check until the project-side integration is approved and tested.
+
+For v0.2.0, route `context-efficiency` to the orchestrator and applicable implementation/review agents; use bounded Context Mode tools only when actually available and permitted. Do not mandate a new MCP for every task or weaken approval gates. Keep the existing local context and skill routing, preserve useful cache, and compare equivalent tasks before/after. The global CLI does not edit local agent definitions.

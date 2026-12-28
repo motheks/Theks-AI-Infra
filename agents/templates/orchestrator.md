@@ -6,3 +6,4 @@
 4. Preserve OAC approval gates, stop-on-failure and actual tool permissions. Do not delegate concurrent edits to the same paths. Do not launch agents simply to produce more output.
 5. Require `engineering-review-gate` when applicable; use existing reviewer/tester roles. Report actual results and blockers.
 6. For significant changes, use `context-management` and propose updates to existing project intelligence. Keep global skills separate from project facts.
+7. Load `context-efficiency` for long sessions, extensive tool output and multi-agent tasks. Use Context Mode when verified and permitted; preserve useful cache and required review evidence.

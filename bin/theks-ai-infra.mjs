@@ -1,0 +1,88 @@
+#!/usr/bin/env node
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { homedir } from 'node:os';
+import { realpathSync } from 'node:fs';
+
+export const SOURCE = 'git@github.com:motheks/Theks-AI-Infra.git';
+export const CONTEXT_MODE = '2.2.25';
+export const MIN_NODE = [24, 15, 0];
+
+export function compatible(version) {
+  const m = /^v?(\d+)\.(\d+)\.(\d+)$/.exec(version);
+  if (!m) return false;
+  const v = m.slice(1).map(Number);
+  for (let i = 0; i < 3; i++) if (v[i] !== MIN_NODE[i]) return v[i] > MIN_NODE[i];
+  return true;
+}
+
+export function parseArgs(argv) {
+  if (argv.length === 0 || argv.includes('--help') || argv.includes('-h')) return { command: 'help' };
+  const [command, ...flags] = argv;
+  const allowed = new Set(['--setup-node', '--skills-only', '--dry-run']);
+  if (!['install', 'update', 'doctor'].includes(command) || flags.some(f => !allowed.has(f))) throw Error('Unknown command or option; use --help.');
+  if (command === 'doctor' && flags.includes('--setup-node')) throw Error('doctor is read-only; use install --setup-node.');
+  return { command, setupNode: flags.includes('--setup-node'), skillsOnly: flags.includes('--skills-only'), dryRun: flags.includes('--dry-run') };
+}
+
+export function installedContextVersion(table) {
+  const row = table.split(/\r?\n/).find(s => /^\s*context-mode\s+/.test(s));
+  return row ? row.trim().split(/\s+/)[1] : null;
+}
+
+function command(file, args, { capture = false, stdin = 'inherit', cwd = homedir() } = {}) {
+  const binary = process.platform === 'win32' && file === 'npx' ? 'npx.cmd' : file;
+  // On Windows npm's batch launcher needs cmd; arguments here are fixed constants.
+  const safeWindows = process.platform === 'win32' && binary.endsWith('.cmd');
+  const result = spawnSync(binary, args, { cwd, encoding: 'utf8', windowsHide: true,
+    shell: safeWindows, stdio: capture ? ['ignore', 'pipe', 'pipe'] : [stdin, 'inherit', 'inherit'] });
+  if (result.error) throw Error(`${file}: ${result.error.message}`);
+  if (result.status !== 0) throw Error(`${file} ${args.join(' ')} failed (${result.status ?? result.signal})${capture ? '\n' + result.stderr : ''}`);
+  return result.stdout ?? '';
+}
+
+function help() {
+  console.log(`Theks AI Infra v0.2.0\nUsage: theks-ai-infra <install|update|doctor> [--setup-node] [--skills-only] [--dry-run]\n\ninstall: install global Theks skills + pinned Context Mode and validate.\nupdate: update only Theks skills (discover new ones), reconcile pinned Context Mode.\ndoctor: inspect versions, skill inventory and Context Mode without repair prompts.\n--setup-node: explicit Linux/WSL user-scope Node 24 provisioning with NVM; may set default for new shells.\n--skills-only: omit Context Mode setup/diagnostics.\n--dry-run: show plan without making changes.\nRun as the coding-agent user, using authorized Git SSH credentials. No sudo.`);
+}
+
+function plan(o) {
+  const steps = [];
+  if (!compatible(process.version)) steps.push(o.setupNode ? 'Provision user-scope Node 24 with NVM and re-execute' : 'Require Node >=24.15; no automatic runtime change');
+  if (o.command === 'install') steps.push('Install shared skills globally from the private repository');
+  if (o.command === 'update') steps.push('Update/discover skills only from the Theks source');
+  steps.push('List global skills');
+  if (!o.skillsOnly) steps.push(o.command === 'doctor' ? 'Inspect Context Mode plugin and run doctor (no repair input)' : `Ensure Context Mode ${CONTEXT_MODE}, setup OpenCode, run doctor`);
+  return steps;
+}
+
+function main() {
+  const o = parseArgs(process.argv.slice(2));
+  if (o.command === 'help') return help();
+  console.log(`Theks AI Infra 0.2.0 | Node ${process.version}`);
+  if (o.dryRun) return plan(o).forEach((v, i) => console.log(`${i + 1}. ${v}`));
+  if (!compatible(process.version)) {
+    if (!o.setupNode) throw Error('Node >=24.15.0 required. In Linux/WSL run install --setup-node (user scope), or select an existing compatible Node.');
+    if (process.platform !== 'linux') throw Error('Automatic NVM setup is Linux/WSL only. Install/select Node 24.15+ first on this platform.');
+    if (process.env.THEKS_NODE_BOOTSTRAPPED === '1') throw Error('Provisioned Node did not meet the minimum. Check PATH.');
+    const bootstrap = fileURLToPath(new URL('../scripts/setup-node.sh', import.meta.url));
+    command('bash', [bootstrap, fileURLToPath(import.meta.url), ...process.argv.slice(2)]);
+    return;
+  }
+  if (o.command === 'install') command('npx', ['--yes','skills','add',SOURCE,'--global','--agent','opencode','--skill','*','--yes']);
+  if (o.command === 'update') command('npx', ['--yes','skills','update','--global','--source',SOURCE,'--discover','--yes']);
+  command('npx', ['--yes','skills','list','--global']);
+  if (o.skillsOnly) return;
+  const plugins = command('opencode', ['plugin','list'], { capture: true });
+  const installed = installedContextVersion(plugins);
+  if (o.command !== 'doctor') {
+    if (!installed) command('opencode', ['plugin','add',`context-mode@${CONTEXT_MODE}`]);
+    else if (installed !== CONTEXT_MODE) throw Error(`Context Mode ${installed} is already installed; expected ${CONTEXT_MODE}. Refusing automatic replacement. Review version compatibility first.`);
+    command('npx', ['--yes',`context-mode@${CONTEXT_MODE}`,'setup','--yes','--agents','opencode']);
+  } else if (installed !== CONTEXT_MODE) throw Error(`Context Mode version detected: ${installed ?? 'not installed'}; expected ${CONTEXT_MODE}. Run install (no automatic repair in doctor).`);
+  command('npx', ['--yes',`context-mode@${CONTEXT_MODE}`,'doctor','--agents','opencode'], { stdin: 'ignore' });
+  console.log('Validation complete. Restart/reopen the coding agent when safe; no service was restarted by this CLI.');
+}
+
+if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))) {
+  try { main(); } catch (e) { console.error(`Theks AI Infra: ${e.message}`); process.exitCode = 1; }
+}
