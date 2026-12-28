@@ -4,6 +4,7 @@
 
 - Switch public distribution to HTTPS without requiring GitHub SSH credentials. Scope updates to the Theks repository and document migration of legacy SSH locks.
 - Add regression coverage for the public source and update selector.
+- Resolve the CI event ref before checkout and fail closed unless HEAD matches the triggering commit exactly.
 
 
 
