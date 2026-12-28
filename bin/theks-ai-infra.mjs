@@ -5,7 +5,8 @@ import { homedir } from 'node:os';
 import { realpathSync } from 'node:fs';
 import { commandTemplate, reconcileCommands } from './project-commands.mjs';
 
-export const SOURCE = 'git@github.com:motheks/Theks-AI-Infra.git';
+export const SOURCE = 'https://github.com/motheks/Theks-AI-Infra.git';
+export const SOURCE_SELECTOR = 'motheks/Theks-AI-Infra';
 export const CONTEXT_MODE = '2.2.25';
 export const MIN_NODE = [24, 15, 0];
 
@@ -61,13 +62,13 @@ function runPackage(pkg, binary, args, options) {
 }
 
 function help() {
-  console.log(`Theks AI Infra v0.3.0\nUsage: theks-ai-infra <install|update|doctor> [--setup-node] [--skills-only] [--dry-run]\n       theks-ai-infra <onboard|sync> [--run|--dry-run]\n\ninstall: install skills, Context Mode and global project workflow commands.\nupdate: update only Theks skills and reconcile Context Mode and commands.\ndoctor: inspect versions, skills, commands and Context Mode without repair prompts.\nonboard/sync: show the project workflow; --run invokes OpenCode for a read-only proposal, without automatic approval. In Orca use /theks-onboard or /theks-sync to approve and apply a plan.\n--setup-node: explicit Linux/WSL user-scope Node 24 provisioning with NVM; may set default for new shells.\n--skills-only: omit Context Mode and command installation/diagnostics.\n--dry-run: show plan without making changes.\nRun as the coding-agent user, using authorized Git SSH credentials. No sudo.`);
+  console.log(`Theks AI Infra v0.3.1\nUsage: theks-ai-infra <install|update|doctor> [--setup-node] [--skills-only] [--dry-run]\n       theks-ai-infra <onboard|sync> [--run|--dry-run]\n\ninstall: install skills, Context Mode and global project workflow commands.\nupdate: update only Theks skills and reconcile Context Mode and commands.\ndoctor: inspect versions, skills, commands and Context Mode without repair prompts.\nonboard/sync: show the project workflow; --run invokes OpenCode for a read-only proposal, without automatic approval. In Orca use /theks-onboard or /theks-sync to approve and apply a plan.\n--setup-node: explicit Linux/WSL user-scope Node 24 provisioning with NVM; may set default for new shells.\n--skills-only: omit Context Mode and command installation/diagnostics.\n--dry-run: show plan without making changes.\nRun as the coding-agent user, using public HTTPS (no SSH key required). No sudo.`);
 }
 
 function plan(o) {
   const steps = [];
   if (!compatible(process.version)) steps.push(o.setupNode ? 'Provision user-scope Node 24 with NVM and re-execute' : 'Require Node >=24.15; no automatic runtime change');
-  if (o.command === 'install') steps.push('Install shared skills globally from the private repository');
+  if (o.command === 'install') steps.push('Install shared skills globally from the public HTTPS repository');
   if (o.command === 'update') steps.push('Update/discover skills only from the Theks source');
   steps.push('List global skills');
   if (!o.skillsOnly) steps.push(o.command === 'doctor' ? 'Inspect Context Mode plugin and run doctor (no repair input)' : `Ensure Context Mode ${CONTEXT_MODE}, setup OpenCode, run doctor`);
@@ -78,7 +79,7 @@ function plan(o) {
 function main() {
   const o = parseArgs(process.argv.slice(2));
   if (o.command === 'help') return help();
-  console.log(`Theks AI Infra 0.3.0 | Node ${process.version}`);
+  console.log(`Theks AI Infra 0.3.1 | Node ${process.version}`);
   if (['onboard', 'sync'].includes(o.command)) {
     const template = commandTemplate(`theks-${o.command}`).replace(/^---\n[\s\S]*?\n---\n/, '').trim();
     if (!o.run || o.dryRun) {
@@ -98,7 +99,7 @@ function main() {
     return;
   }
   if (o.command === 'install') runPackage('skills', 'skills', ['add',SOURCE,'--global','--agent','opencode','--skill','*','--yes']);
-  if (o.command === 'update') runPackage('skills', 'skills', ['update','--global','--source',SOURCE,'--discover','--yes']);
+  if (o.command === 'update') runPackage('skills', 'skills', ['update','--global','--source',SOURCE_SELECTOR,'--discover','--yes']);
   runPackage('skills', 'skills', ['list','--global']);
   if (o.skillsOnly) return;
   const plugins = command('opencode', ['plugin','list'], { capture: true });

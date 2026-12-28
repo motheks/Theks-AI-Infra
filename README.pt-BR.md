@@ -28,9 +28,15 @@ Orca ADE/OpenCode executam as sessões; o OpenAgentsControl coordena os agentes 
 
 ## Situação atual
 
-A versão 0.3.0 oferece sete skills, uma CLI de instalação/atualização e os comandos `/theks-onboard` e `/theks-sync`. O onboarding analisa e propõe alterações de configuração; é necessário aprovar a criação dos agentes e verificar o funcionamento real no projeto. A instalação base foi validada no Linux com OpenCode V2; os novos fluxos precisam de validação no host. Memória persistente e vetorial está em avaliação, com o AI Memory como candidato, ainda sem instalação automática nem captura de sessões.
+A versão 0.3.1 oferece sete skills, uma CLI de instalação/atualização e os comandos `/theks-onboard` e `/theks-sync`. O onboarding analisa e propõe alterações de configuração; é necessário aprovar a criação dos agentes e verificar o funcionamento real no projeto. A instalação base foi validada no Linux com OpenCode V2; os novos fluxos precisam de validação no host. Memória persistente e vetorial está em avaliação, com o AI Memory como candidato, ainda sem instalação automática nem captura de sessões.
 
-Veja [instalação e uso](README.md#automated-opencode-setup-v030), [especialistas](README.md#project-specific-specialists), [skills](README.md#contents) e [avaliação de memória](integrations/memory/README.md). Enquanto o repositório for privado, o acesso autorizado ao GitHub é necessário; o pacote ainda não foi publicado no npm.
+Veja [instalação e uso](README.md#automated-opencode-setup-v031), [especialistas](README.md#project-specific-specialists), [skills](README.md#contents) e [avaliação de memória](integrations/memory/README.md). O repositório agora é público: a instalação por HTTPS não exige chave SSH ou conta GitHub. O pacote ainda não foi publicado no npm.
+
+```bash
+npx --yes --package=git+https://github.com/motheks/Theks-AI-Infra.git#main -- theks-ai-infra install
+```
+
+Quem instalou a versão privada por SSH deve executar `install` uma vez para registrar a origem HTTPS (preserve alterações locais antes disso) e conferir `npx skills list --global`. Para atualizar, use o mesmo comando com `update`.
 
 ## Como contribuir
 

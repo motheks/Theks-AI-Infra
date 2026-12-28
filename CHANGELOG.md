@@ -1,6 +1,11 @@
 # Changelog
 
-## Unreleased
+## 0.3.1
+
+- Switch public distribution to HTTPS without requiring GitHub SSH credentials. Scope updates to the Theks repository and document migration of legacy SSH locks.
+- Add regression coverage for the public source and update selector.
+
+
 
 - Document project mission and architecture in English and Brazilian Portuguese.
 - Add Apache 2.0 license for original work, recognize Clean Code's author and preserve external reference provenance.

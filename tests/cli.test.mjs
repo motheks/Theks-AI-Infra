@@ -4,7 +4,7 @@ import { mkdtempSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { reconcileCommands, isManaged, managedContent } from '../bin/project-commands.mjs';
-import { compatible, parseArgs, installedContextVersion, nestedNpmEnv, npmPackageArgs } from '../bin/theks-ai-infra.mjs';
+import { compatible, parseArgs, installedContextVersion, nestedNpmEnv, npmPackageArgs, SOURCE, SOURCE_SELECTOR } from '../bin/theks-ai-infra.mjs';
 
 test('Node version gate rejects older or malformed versions', () => {
   for (const v of ['v20.20.0','v24.14.9','24.15.0-beta','unknown']) assert.equal(compatible(v),false);
@@ -43,4 +43,9 @@ test('project commands are idempotent, detect local edits and update only intact
     assert.equal(readFileSync(a,'utf8'),before);
     assert.deepEqual(parseArgs(['onboard','--run']),{command:'onboard',run:true,dryRun:false});
   } finally { rmSync(dir,{recursive:true,force:true}); }
+});
+
+test('public distribution selects HTTPS and scopes updates to the Theks repository', () => {
+  assert.equal(SOURCE,'https://github.com/motheks/Theks-AI-Infra.git');
+  assert.equal(SOURCE_SELECTOR,'motheks/Theks-AI-Infra');
 });
