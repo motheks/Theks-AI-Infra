@@ -40,12 +40,12 @@ flowchart TD
 | Shared skills, setup CLI and Context Mode integration | Implemented; setup validated on Linux with OpenCode V2 |
 | Official documentation policy and project onboarding/sync commands | Implemented; local tests passed, project-host validation required |
 | Generation of project-specific specialists | Approval-based agent workflow; not a fully autonomous generator |
-| Persistent/vector memory | Under evaluation; not installed or enabled by default |
+| Persistent/vector memory | Optional Linux/WSL pilot; verified binary staging, no automatic activation |
 | Public contributions | Review guidelines, automated quality checks and owner review routing |
 
-Release: **0.3.1**. The CLI orchestrates the Vercel `skills` CLI, a pinned Context Mode integration and managed project workflow commands. It is distributed directly from Git and is not published on npm. The repository is public: read-only installation over HTTPS does not require a GitHub account or deploy key. The npm package remains unpublished.
+Release: **0.4.0**. The CLI orchestrates the Vercel `skills` CLI, a pinned Context Mode integration and managed project workflow commands. It is distributed directly from Git and is not published on npm. The repository is public: read-only installation over HTTPS does not require a GitHub account or deploy key. The npm package remains unpublished.
 
-## Automated OpenCode setup (v0.3.1)
+## Automated OpenCode setup (v0.4.0)
 
 Run as the coding-agent user. Requires Git and Node 20+ to start the CLI. No SSH key or GitHub login is required for public installation. The unified workflow requires Node >=24.15.0 (Context Mode 2.2.25). OpenCode V2 must already be installed for full setup.
 
@@ -71,7 +71,15 @@ The full `install` and `update` install two managed global OpenCode commands in 
 
 The CLI also offers `theks-ai-infra onboard` / `sync` (show workflow), or `onboard --run` / `sync --run` (submit a plan-only prompt to OpenCode in the current project). The latter never enables `--auto` or changes host permissions; it relies on the existing host permissions and model for read-only behavior and should be used with a read-only agent profile. Prefer the interactive slash commands for approval and applying the plan. No agent is automatically created just because its language was detected. The generated project files and actual tool access must be reviewed and tested in that project.
 
-For persistent memory, see `integrations/memory/README.md` (evaluation only, no automatic capture or server installation).
+For the opt-in AI Memory pilot, see [integrations/memory/README.md](integrations/memory/README.md). The CLI stages and verifies a pinned release binary without enabling hooks, registering an MCP server, changing PATH or starting a service. Normal install/update does not touch memory.
+
+```bash
+npx --yes --package=git+https://github.com/motheks/Theks-AI-Infra.git#main -- theks-ai-infra memory plan
+npx --yes --package=git+https://github.com/motheks/Theks-AI-Infra.git#main -- theks-ai-infra memory install
+npx --yes --package=git+https://github.com/motheks/Theks-AI-Infra.git#main -- theks-ai-infra memory doctor
+```
+
+See [dependency governance](integrations/dependencies/README.md) for exact version pins and daily metadata-only update proposals. No automatic pin changes or merges.
 
 ## Quick start
 

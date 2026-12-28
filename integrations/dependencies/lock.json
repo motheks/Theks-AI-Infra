@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "dependencies": {
+    "ai-memory": {
+      "version": "3.8.3",
+      "source": "github",
+      "repository": "akitaonrails/ai-memory",
+      "mode": "pilot",
+      "assets": {
+        "x64": {
+          "name": "ai-memory-linux-x86_64.tar.gz",
+          "sha256": "52753223cdc0175d5c795b7a586d0a44cc9c7c86c62f12b9945ce86037496b1f"
+        },
+        "arm64": {
+          "name": "ai-memory-linux-aarch64.tar.gz",
+          "sha256": "a39a0ea58a809580a33512a87f9700e2647d73e1dba6dba081369381596187ed"
+        }
+      }
+    },
+    "context-mode": {
+      "version": "2.2.25",
+      "source": "npm",
+      "package": "context-mode",
+      "mode": "managed"
+    },
+    "skills": {
+      "version": "1.12.2",
+      "source": "npm",
+      "package": "skills",
+      "mode": "managed"
+    },
+    "openagentscontrol": {
+      "version": "0.7.1",
+      "source": "github",
+      "repository": "darrenhinde/OpenAgentsControl",
+      "mode": "watch-only"
+    }
+  }
+}
