@@ -2,10 +2,12 @@
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { homedir } from 'node:os';
-import { realpathSync } from 'node:fs';
+import { realpathSync, readFileSync } from 'node:fs';
 import { dependencies, packageSpec } from './dependencies.mjs';
 import { memoryCommand } from './memory.mjs';
 import { commandTemplate, reconcileCommands } from './project-commands.mjs';
+
+const VERSION = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version;
 
 export const SOURCE = 'https://github.com/motheks/Theks-AI-Infra.git';
 export const SOURCE_SELECTOR = 'motheks/Theks-AI-Infra';
@@ -70,7 +72,7 @@ function runPackage(pkg, binary, args, options) {
 }
 
 function help() {
-  console.log(`Theks AI Infra v0.4.0\nUsage: theks-ai-infra <install|update|doctor> [--setup-node] [--skills-only] [--dry-run]\n       theks-ai-infra <onboard|sync> [--run|--dry-run]\n       theks-ai-infra memory <plan|install|doctor> [--dry-run]\n\ninstall: install skills, Context Mode and global project workflow commands.\nupdate: update only Theks skills and reconcile Context Mode and commands.\nmemory: explicitly stage or verify the pinned AI Memory Linux/WSL release binary; no activation or hooks.\ndoctor: inspect versions, skills, commands and Context Mode without repair prompts.\nonboard/sync: show the project workflow; --run invokes OpenCode for a read-only proposal, without automatic approval. In Orca use /theks-onboard or /theks-sync to approve and apply a plan.\n--setup-node: explicit Linux/WSL user-scope Node 24 provisioning with NVM; may set default for new shells.\n--skills-only: omit Context Mode and command installation/diagnostics.\n--dry-run: show plan without making changes.\nRun as the coding-agent user, using public HTTPS (no SSH key required). No sudo.`);
+  console.log(`Theks AI Infra v${VERSION}\nUsage: theks-ai-infra <install|update|doctor> [--setup-node] [--skills-only] [--dry-run]\n       theks-ai-infra <onboard|sync> [--run|--dry-run]\n       theks-ai-infra memory <plan|install|doctor> [--dry-run]\n\ninstall: install skills, Context Mode and global project workflow commands.\nupdate: update only Theks skills and reconcile Context Mode and commands.\nmemory: explicitly stage or verify the pinned AI Memory Linux/WSL release binary; no activation or hooks.\ndoctor: inspect versions, skills, commands and Context Mode without repair prompts.\nonboard/sync: show the project workflow; --run invokes OpenCode for a read-only proposal, without automatic approval. In Orca use /theks-onboard or /theks-sync to approve and apply a plan.\n--setup-node: explicit Linux/WSL user-scope Node 24 provisioning with NVM; may set default for new shells.\n--skills-only: omit Context Mode and command installation/diagnostics.\n--dry-run: show plan without making changes.\nRun as the coding-agent user, using public HTTPS (no SSH key required). No sudo.`);
 }
 
 function plan(o) {
@@ -87,7 +89,7 @@ function plan(o) {
 async function main() {
   const o = parseArgs(process.argv.slice(2));
   if (o.command === 'help') return help();
-  console.log(`Theks AI Infra 0.4.0 | Node ${process.version}`);
+  console.log(`Theks AI Infra ${VERSION} | Node ${process.version}`);
   if (o.command === 'memory') return memoryCommand(o.action, { dryRun: o.dryRun });
   if (['onboard', 'sync'].includes(o.command)) {
     const template = commandTemplate(`theks-${o.command}`).replace(/^---\n[\s\S]*?\n---\n/, '').trim();
