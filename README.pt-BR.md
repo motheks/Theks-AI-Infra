@@ -28,9 +28,15 @@ Orca ADE/OpenCode executam as sessões; o OpenAgentsControl coordena os agentes 
 
 ## Situação atual
 
-A versão 0.3.0 oferece sete skills, uma CLI de instalação/atualização e os comandos `/theks-onboard` e `/theks-sync`. O onboarding analisa e propõe alterações de configuração; é necessário aprovar a criação dos agentes e verificar o funcionamento real no projeto. A instalação base foi validada no Linux com OpenCode V2; os novos fluxos precisam de validação no host. Memória persistente e vetorial está em avaliação, com o AI Memory como candidato, ainda sem instalação automática nem captura de sessões.
+A versão 0.4.0 oferece sete skills, uma CLI de instalação/atualização e os comandos `/theks-onboard` e `/theks-sync`. O onboarding analisa e propõe alterações de configuração; é necessário aprovar a criação dos agentes e verificar o funcionamento real no projeto. A instalação base foi validada no Linux com OpenCode V2; os novos fluxos precisam de validação no host. A memória persistente do Fabio Akita tem piloto opcional para Linux/WSL: o instalador prepara o binário versionado e verifica o SHA-256 oficial, mas ainda não ativa servidor, MCP ou captura de sessões.
 
-Veja [instalação e uso](README.md#automated-opencode-setup-v030), [especialistas](README.md#project-specific-specialists), [skills](README.md#contents) e [avaliação de memória](integrations/memory/README.md). Enquanto o repositório for privado, o acesso autorizado ao GitHub é necessário; o pacote ainda não foi publicado no npm.
+Veja [instalação e uso](README.md#automated-opencode-setup-v040), [especialistas](README.md#project-specific-specialists), [skills](README.md#contents) e [piloto de memória](integrations/memory/README.md). O repositório agora é público: a instalação por HTTPS não exige chave SSH ou conta GitHub. O pacote ainda não foi publicado no npm.
+
+```bash
+npx --yes --package=git+https://github.com/motheks/Theks-AI-Infra.git#main -- theks-ai-infra install
+```
+
+Quem instalou a versão privada por SSH deve executar `install` uma vez para registrar a origem HTTPS (preserve alterações locais antes disso) e conferir `npx skills list --global`. Para atualizar, use o mesmo comando com `update`.
 
 ## Como contribuir
 
@@ -39,3 +45,7 @@ Abra uma issue ou um pull request com o problema, a proposta, os testes e as ref
 ## Licença
 
 Apache 2.0 para o conteúdo original do projeto. Materiais e ferramentas de terceiros mantêm suas próprias licenças. A Clean Code foi desenvolvida por Matheus (@motheks). Consulte [NOTICE](NOTICE).
+
+## Atualizações de dependências
+
+O manifesto central fixa versões do AI Memory, Context Mode e Skills CLI. OpenAgentsControl é acompanhado sem modificar a instalação de cada projeto. O workflow diário propõe versões novas e alterações do manifesto em PR, sem mudar os pins ativos da main nem fazer merge automático. Veja [governança de dependências](integrations/dependencies/README.md).

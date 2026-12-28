@@ -40,23 +40,23 @@ flowchart TD
 | Shared skills, setup CLI and Context Mode integration | Implemented; setup validated on Linux with OpenCode V2 |
 | Official documentation policy and project onboarding/sync commands | Implemented; local tests passed, project-host validation required |
 | Generation of project-specific specialists | Approval-based agent workflow; not a fully autonomous generator |
-| Persistent/vector memory | Under evaluation; not installed or enabled by default |
+| Persistent/vector memory | Optional Linux/WSL pilot; verified binary staging, no automatic activation |
 | Public contributions | Review guidelines, automated quality checks and owner review routing |
 
-Release: **0.3.0**. The CLI orchestrates the Vercel `skills` CLI, a pinned Context Mode integration and managed project workflow commands. It is distributed directly from Git and is not published on npm. Repository visibility and public release approval are independent of the license; authorized access is required while the repository remains private.
+Release: **0.4.0**. The CLI orchestrates the Vercel `skills` CLI, a pinned Context Mode integration and managed project workflow commands. It is distributed directly from Git and is not published on npm. The repository is public: read-only installation over HTTPS does not require a GitHub account or deploy key. The npm package remains unpublished.
 
-## Automated OpenCode setup (v0.3.0)
+## Automated OpenCode setup (v0.4.0)
 
-Run as the coding-agent user. Requires Git SSH access to our private repository and Node 20+ to start the CLI. The unified workflow requires Node >=24.15.0 (Context Mode 2.2.25). OpenCode V2 must already be installed for full setup.
+Run as the coding-agent user. Requires Git and Node 20+ to start the CLI. No SSH key or GitHub login is required for public installation. The unified workflow requires Node >=24.15.0 (Context Mode 2.2.25). OpenCode V2 must already be installed for full setup.
 
 ```bash
-npx --yes --package=git+ssh://git@github.com/motheks/Theks-AI-Infra.git#main -- theks-ai-infra install
-npx --yes --package=git+ssh://git@github.com/motheks/Theks-AI-Infra.git#main -- theks-ai-infra install --setup-node
-npx --yes --package=git+ssh://git@github.com/motheks/Theks-AI-Infra.git#main -- theks-ai-infra update
-npx --yes --package=git+ssh://git@github.com/motheks/Theks-AI-Infra.git#main -- theks-ai-infra doctor
+npx --yes --package=git+https://github.com/motheks/Theks-AI-Infra.git#main -- theks-ai-infra install
+npx --yes --package=git+https://github.com/motheks/Theks-AI-Infra.git#main -- theks-ai-infra install --setup-node
+npx --yes --package=git+https://github.com/motheks/Theks-AI-Infra.git#main -- theks-ai-infra update
+npx --yes --package=git+https://github.com/motheks/Theks-AI-Infra.git#main -- theks-ai-infra doctor
 ```
 
-If the host uses a dedicated deploy key, prefix each invocation with `GIT_SSH_COMMAND="ssh -i $HOME/.ssh/theks_ai_infra -o IdentitiesOnly=yes -o BatchMode=yes"`. The CLI inherits this environment. Use `--dry-run` to preview actions and `--skills-only` to omit Context Mode. `#main` follows the Git main branch; to avoid npm's cached Git refs and for reproducibility, prefer the approved new release commit SHA.
+If you installed a previous private/SSH release, run `install` once with the HTTPS command above to re-register the shared skills from the public origin; check `npx skills list --global` and back up any local edits before replacing them. Historical SSH source locks may still try SSH until migrated. The package is not published to the npm registry; the explicit Git URL is required. Use `--dry-run` to preview actions and `--skills-only` to omit Context Mode. `#main` follows the Git main branch; to avoid npm's cached Git refs and for reproducibility, prefer the approved new release commit SHA.
 
 `--setup-node` is explicit consent to install pinned NVM (if absent), install Node 24, set it as the NVM default, and migrate the earlier known `$HOME/.npm-global` prefix with backup if necessary. It never uses sudo or modifies `/usr/bin/node`. Other prefixes are rejected, not overwritten. The new runtime is used for the current bootstrap and future shells that load NVM; Orca/headless processes may need a PATH check and safe restart. The CLI does not restart services, repair OAC configuration, or modify application source. Existing permissions and approval gates remain governed by the host.
 
@@ -71,15 +71,23 @@ The full `install` and `update` install two managed global OpenCode commands in 
 
 The CLI also offers `theks-ai-infra onboard` / `sync` (show workflow), or `onboard --run` / `sync --run` (submit a plan-only prompt to OpenCode in the current project). The latter never enables `--auto` or changes host permissions; it relies on the existing host permissions and model for read-only behavior and should be used with a read-only agent profile. Prefer the interactive slash commands for approval and applying the plan. No agent is automatically created just because its language was detected. The generated project files and actual tool access must be reviewed and tested in that project.
 
-For persistent memory, see `integrations/memory/README.md` (evaluation only, no automatic capture or server installation).
+For the opt-in AI Memory pilot, see [integrations/memory/README.md](integrations/memory/README.md). The CLI stages and verifies a pinned release binary without enabling hooks, registering an MCP server, changing PATH or starting a service. Normal install/update does not touch memory.
+
+```bash
+npx --yes --package=git+https://github.com/motheks/Theks-AI-Infra.git#main -- theks-ai-infra memory plan
+npx --yes --package=git+https://github.com/motheks/Theks-AI-Infra.git#main -- theks-ai-infra memory install
+npx --yes --package=git+https://github.com/motheks/Theks-AI-Infra.git#main -- theks-ai-infra memory doctor
+```
+
+See [dependency governance](integrations/dependencies/README.md) for exact version pins and daily release-metadata update PRs with proposed version pins. No changes to active pins before manual merge.
 
 ## Quick start
 
-For skill-only manual installation: Git, Node.js >=22.20 with npx, and authorized access to the private GitHub repository. Run on the machine/account that runs the coding agent (Windows, WSL or remote Linux separately). Use an authenticated SSH or Git credential setup; never put tokens in a URL or command. Review the list before installing.
+For skill-only manual installation: Git and Node.js >=22.20 with npx. The repository is public. Run on the machine/account that runs the coding agent (Windows, WSL or remote Linux separately). No authentication is necessary for the public HTTPS source; never put tokens in a URL or command. Review the list before installing.
 
 ```bash
-npx skills add git@github.com:motheks/theks-ai-infra.git --list
-npx skills add git@github.com:motheks/theks-ai-infra.git --global --agent opencode codex --skill '*'
+npx skills add https://github.com/motheks/Theks-AI-Infra.git --list
+npx skills add https://github.com/motheks/Theks-AI-Infra.git --global --agent opencode codex --skill '*'
 npx skills list --global
 ```
 
@@ -98,10 +106,10 @@ After the reviewed first Git-backed installation (using the same source URL), ru
 
 ```bash
 npx skills check --global
-npx skills update --global --source git@github.com:motheks/theks-ai-infra.git
+npx skills update --global --source motheks/Theks-AI-Infra
 ```
 
-Confirm the source reported by the installed CLI (some releases normalize Git URLs). Use the exact recorded source on update, or the seven named skills. To discover newly published skills, use the unified CLI above or re-run `skills add ... --list` and install selected new skills. Do not blindly update unrelated sources. For critical/reproducible projects use project-scope installs, versioned Git refs and tracked `skills-lock.json` when supported by your CLI. Review updates, validate locally, and promote releases deliberately; global updates are per-machine, not a push to every host. No automatic background update is installed.
+Confirm the source reported by the installed CLI (some releases normalize Git URLs). The update selector is scoped to the Theks repository; if legacy SSH locks still fail, reinstall from HTTPS as described above. To discover newly published skills, use the unified CLI above or re-run `skills add ... --list` and install selected new skills. Do not blindly update unrelated sources. For critical/reproducible projects use project-scope installs, versioned Git refs and tracked `skills-lock.json` when supported by your CLI. Review updates, validate locally, and promote releases deliberately; global updates are per-machine, not a push to every host. No automatic background update is installed.
 
 ## Contents
 
