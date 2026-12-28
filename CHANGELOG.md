@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Document project mission and architecture in English and Brazilian Portuguese.
+- Add Apache 2.0 license for original work, recognize Clean Code's author and preserve external reference provenance.
+- Add contribution/review and security policies, pull-request checklist, CODEOWNERS, and deterministic GitHub Actions quality gate with read-only permissions, pinned actions and repository hygiene checks.
+
 ## 0.3.0
 
 - Add official-documentation skill with versioned upstream evidence and an adaptable source catalog.

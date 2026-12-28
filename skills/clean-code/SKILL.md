@@ -3,7 +3,8 @@ name: clean-code
 description: "Write, review, debug, and refactor production-quality software. Apply pragmatic Clean Code, SOLID, KISS, DRY, and YAGNI principles; preserve behavior and repository conventions; improve readability, maintainability, security, reliability, and performance; verify changes with appropriate tests and static analysis. Use for implementation, debugging, code review, refactoring, project structure, frontend/backend architecture, modular monoliths, AI context efficiency, Docker/Compose, SQL, PostgreSQL/TimescaleDB, MariaDB and MySQL tasks."
 metadata:
   version: "3.2.0"
-  source: "https://github.com/sickn33/agentic-awesome-skills/blob/main/plugins/agentic-awesome-skills-claude/skills/clean-code/SKILL.md"
+  author: "Matheus (@motheks)"
+  reference: "https://github.com/sickn33/agentic-awesome-skills/blob/main/plugins/agentic-awesome-skills-claude/skills/clean-code/SKILL.md"
 ---
 
 # Clean Code — Pragmatic Software Engineering v3.2

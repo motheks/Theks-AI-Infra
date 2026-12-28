@@ -1,0 +1,19 @@
+Theks AI Infra
+Copyright 2026 Matheus (@motheks) and Theks AI Infra contributors.
+
+Original project content, including the original Clean Code skill and its
+original engineering guidance, is licensed under the Apache License 2.0.
+
+The Clean Code skill's previously recorded reference is retained for provenance:
+https://github.com/sickn33/agentic-awesome-skills/blob/main/plugins/agentic-awesome-skills-claude/skills/clean-code/SKILL.md
+The upstream project publishes separate MIT and CC BY 4.0 notices, with possible
+third-party exceptions. If any upstream expression is incorporated, its
+applicable original license and attribution must be preserved, not relicensed.
+See https://github.com/sickn33/agentic-awesome-skills/blob/main/LICENSE
+and https://github.com/sickn33/agentic-awesome-skills/blob/main/LICENSE-CONTENT.
+Original authorship is not a claim of ownership over referenced third-party work.
+
+The project integrates or references independent tools including OpenCode,
+OpenAgentsControl, Vercel skills, Context Mode, Context7, NVM and AI Memory.
+Those projects are not owned by Theks AI Infra and retain their own licenses.
+This notice does not grant rights to third-party source, trademarks or services.

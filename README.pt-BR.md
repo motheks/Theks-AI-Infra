@@ -1,0 +1,41 @@
+# Theks AI Infra
+
+[English](README.md) · [Contribuição](CONTRIBUTING.md) · [Segurança](SECURITY.md) · [Licença Apache 2.0](LICENSE)
+
+Infraestrutura compartilhada de engenharia de software assistida por IA. Nosso propósito é transformar agentes de desenvolvimento em colaboradores responsáveis, que compreendem o projeto, verificam evidências, respeitam seus limites e evoluem o conhecimento sem que o desenvolvedor tenha de repetir instruções a cada sessão.
+
+## O que fazemos
+
+- **Descoberta de projeto:** identificar a stack, versões, banco de dados, arquitetura, testes e regras de negócio; propor especialistas somente onde fizer sentido.
+- **Clean Code:** nossa skill autoral para implementação, refatoração e revisão de software sustentável.
+- **Análise de causa raiz:** investigar regressões com evidências do Git e propor testes para evitar recorrências.
+- **Documentação oficial:** verificar APIs, comportamento e compatibilidade conforme a versão real de linguagens, frameworks e bancos.
+- **Gestão de contexto:** manter a documentação e os agentes alinhados ao código, sem duplicar fontes de verdade.
+- **Eficiência:** reduzir leituras repetidas, saídas extensas e delegações desnecessárias, preservando evidências e testes.
+- **Revisão:** aplicar critérios técnicos, segurança, testes e aprovação antes de concluir alterações críticas.
+
+## Como funciona
+
+Orca ADE/OpenCode executam as sessões; o OpenAgentsControl coordena os agentes existentes. Nossas skills e comandos de projeto padronizam o fluxo e a CLI instala/atualiza as ferramentas compartilhadas. Agentes especialistas e regras de negócio ficam no projeto correspondente, não no repositório global. Context Mode otimiza o contexto quando instalado e autorizado.
+
+## Objetivos
+
+1. Padronizar a qualidade e o processo de engenharia em qualquer projeto.
+2. Evitar que a IA repita erros e perca conhecimento a cada nova sessão.
+3. Garantir que decisões técnicas sejam verificáveis, apoiadas por documentação oficial e código.
+4. Simplificar instalação, atualização e diagnóstico dos ambientes de desenvolvimento.
+5. Diminuir o consumo desnecessário de tokens sem comprometer a qualidade.
+
+## Situação atual
+
+A versão 0.3.0 oferece sete skills, uma CLI de instalação/atualização e os comandos `/theks-onboard` e `/theks-sync`. O onboarding analisa e propõe alterações de configuração; é necessário aprovar a criação dos agentes e verificar o funcionamento real no projeto. A instalação base foi validada no Linux com OpenCode V2; os novos fluxos precisam de validação no host. Memória persistente e vetorial está em avaliação, com o AI Memory como candidato, ainda sem instalação automática nem captura de sessões.
+
+Veja [instalação e uso](README.md#automated-opencode-setup-v030), [especialistas](README.md#project-specific-specialists), [skills](README.md#contents) e [avaliação de memória](integrations/memory/README.md). Enquanto o repositório for privado, o acesso autorizado ao GitHub é necessário; o pacote ainda não foi publicado no npm.
+
+## Como contribuir
+
+Abra uma issue ou um pull request com o problema, a proposta, os testes e as referências oficiais relevantes. Os PRs passam por validações automatizadas no GitHub Actions e revisão do mantenedor, sem aprovação automática. Não inclua credenciais, informações de clientes, cópias de código privado, dados de produção ou memórias de outros projetos.
+
+## Licença
+
+Apache 2.0 para o conteúdo original do projeto. Materiais e ferramentas de terceiros mantêm suas próprias licenças. A Clean Code foi desenvolvida por Matheus (@motheks). Consulte [NOTICE](NOTICE).

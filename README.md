@@ -1,6 +1,49 @@
 # Theks AI Infra
 
-Shared engineering infrastructure for Orca ADE, OpenCode, OpenAgentsControl (OAC) and compatible coding agents. Release: **0.3.0**. Theks CLI orchestrates the existing Vercel `skills` CLI, a pinned Context Mode integration and managed project workflow commands. The package is installed directly from private Git; it is not published on npm.
+[Português (Brasil)](README.pt-BR.md) · [Contribute](CONTRIBUTING.md) · [Security](SECURITY.md) · [Apache 2.0](LICENSE)
+
+**A shared engineering infrastructure for AI-assisted software development.**
+
+Theks AI Infra helps coding agents understand a project before changing it, investigate why bugs happened, consult authoritative documentation, and follow consistent engineering standards across sessions, repositories and development tools. It is designed for Orca ADE, OpenCode, OpenAgentsControl (OAC) and compatible coding agents. It complements those tools; it does not replace them or their security controls.
+
+## Our mission
+
+AI agents should behave like responsible software engineers, not just code generators. Engineers should not need to repeat the same instructions every time a new session, model or agent starts.
+
+We aim to:
+
+- Make project discovery and specialist routing reproducible across languages, frameworks and databases.
+- Explain regressions from Git evidence, not just their symptoms, and encourage tests that prevent recurrence.
+- Ground technical decisions in the official documentation for the actual versions in use.
+- Keep engineering standards shared while keeping client-specific knowledge local and separate.
+- Use focused context, measured delegation and bounded retrieval to reduce unnecessary token consumption without sacrificing quality or safety.
+- Make installation, updates and diagnostics repeatable across development environments.
+
+## How it fits together
+
+```mermaid
+flowchart TD
+    A[Orca ADE / OpenCode] --> B[Existing OpenAgentsControl workflow]
+    B --> C[Theks skills and project workflows]
+    C --> D[Project discovery and specialist proposals]
+    C --> E[Official documentation and Git RCA]
+    C --> F[Clean Code and engineering review]
+    C --> G[Context efficiency and Context Mode]
+    D --> H[Approved project-local agents and context]
+    H -. planned .-> I[Scoped persistent memory]
+```
+
+## Project status
+
+| Capability | Status |
+| --- | --- |
+| Shared skills, setup CLI and Context Mode integration | Implemented; setup validated on Linux with OpenCode V2 |
+| Official documentation policy and project onboarding/sync commands | Implemented; local tests passed, project-host validation required |
+| Generation of project-specific specialists | Approval-based agent workflow; not a fully autonomous generator |
+| Persistent/vector memory | Under evaluation; not installed or enabled by default |
+| Public contributions | Review guidelines, automated quality checks and owner review routing |
+
+Release: **0.3.0**. The CLI orchestrates the Vercel `skills` CLI, a pinned Context Mode integration and managed project workflow commands. It is distributed directly from Git and is not published on npm. Repository visibility and public release approval are independent of the license; authorized access is required while the repository remains private.
 
 ## Automated OpenCode setup (v0.3.0)
 
@@ -64,7 +107,7 @@ Confirm the source reported by the installed CLI (some releases normalize Git UR
 
 | Skill | Role |
 | --- | --- |
-| `clean-code` | Preserved v3.2.0 and 26 focused references (original attribution retained) |
+| `clean-code` | Matheus's Clean Code v3.2.0 and 26 focused engineering references |
 | `root-cause-analysis` | Git-backed RCA and regression prevention |
 | `project-discovery` | Read-only architecture/domain discovery and specialist design |
 | `context-management` | Incremental, evidence-based project knowledge |
@@ -78,8 +121,11 @@ See `integrations/openagentscontrol/README.md` for onboarding instructions and `
 
 ```bash
 node scripts/validate.mjs
+npm run review:check
 node --test tests/*.test.mjs
 ```
+
+The GitHub Actions quality gate performs these checks on pull requests and pushes to `main`. It uses GitHub-hosted runners, no repository secrets, and read-only token permissions. It does not install external agent tools on the runner, execute deployment, approve or merge a PR. Automated checks are not a substitute for human review. See [CONTRIBUTING.md](CONTRIBUTING.md) for the review policy and essential repository settings.
 
 `scripts/context-drift.mjs` is a portable, read-only helper for projects with a reviewed baseline and path mapping:
 
@@ -91,5 +137,9 @@ See the manifest example under `integrations/openagentscontrol/`. A nonempty rep
 
 ## Releases and maintenance
 
-Use a branch/PR for changes, run checks, review diffs, update CHANGELOG and version metadata for changed skills, and tag approved releases. Keep the Clean Code origin metadata and bibliography. Verify the source license and notices before any public redistribution; this initial package is intended for private internal use. Do not copy customer code, credentials or project business rules into the shared repository.
+Use a branch/PR for changes, run checks, review diffs, update CHANGELOG and version metadata for changed skills, and tag approved releases. Preserve references and third-party notices. Do not copy customer code, credentials, private memories or project business rules into the shared repository. Public release requires a review of the complete history, permissions and upstream material.
+
+## License and credits
+
+Original Theks AI Infra content, including the original Clean Code skill authored by Matheus (@motheks), is licensed under [Apache License 2.0](LICENSE). Third-party systems and referenced materials retain their respective licenses. See [NOTICE](NOTICE). Theks AI Infra is an independent project and is not affiliated with the maintainers of the integrated tools.
 
