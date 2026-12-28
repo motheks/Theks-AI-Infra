@@ -1,8 +1,8 @@
 # Theks AI Infra
 
-Shared engineering infrastructure for Orca ADE, OpenCode, OpenAgentsControl (OAC) and compatible coding agents. Release: **0.2.0**. Theks CLI orchestrates the existing Vercel `skills` CLI and a pinned Context Mode integration. The package is installed directly from private Git; it is not published on npm.
+Shared engineering infrastructure for Orca ADE, OpenCode, OpenAgentsControl (OAC) and compatible coding agents. Release: **0.2.1**. Theks CLI orchestrates the existing Vercel `skills` CLI and a pinned Context Mode integration. The package is installed directly from private Git; it is not published on npm.
 
-## Automated OpenCode setup (v0.2.0)
+## Automated OpenCode setup (v0.2.1)
 
 Run as the coding-agent user. Requires Git SSH access to our private repository and Node 20+ to start the CLI. The unified workflow requires Node >=24.15.0 (Context Mode 2.2.25). OpenCode V2 must already be installed for full setup.
 
@@ -80,3 +80,4 @@ See the manifest example under `integrations/openagentscontrol/`. A nonempty rep
 ## Releases and maintenance
 
 Use a branch/PR for changes, run checks, review diffs, update CHANGELOG and version metadata for changed skills, and tag approved releases. Keep the Clean Code origin metadata and bibliography. Verify the source license and notices before any public redistribution; this initial package is intended for private internal use. Do not copy customer code, credentials or project business rules into the shared repository.
+

@@ -30,19 +30,33 @@ export function installedContextVersion(table) {
   return row ? row.trim().split(/\s+/)[1] : null;
 }
 
+// npm exec exports CLI options to the child environment. Nested npm exec
+// must not inherit the outer --package / --call selection.
+export function nestedNpmEnv(env = process.env) {
+  return Object.fromEntries(Object.entries(env).filter(([key]) => !/^npm_config_(package|call)(?:\[\d+\])?$/i.test(key)));
+}
+
+export function npmPackageArgs(pkg, binary, args) {
+  return ['--yes', `--package=${pkg}`, '--', binary, ...args];
+}
+
 function command(file, args, { capture = false, stdin = 'inherit', cwd = homedir() } = {}) {
   const binary = process.platform === 'win32' && file === 'npx' ? 'npx.cmd' : file;
   // On Windows npm's batch launcher needs cmd; arguments here are fixed constants.
   const safeWindows = process.platform === 'win32' && binary.endsWith('.cmd');
   const result = spawnSync(binary, args, { cwd, encoding: 'utf8', windowsHide: true,
-    shell: safeWindows, stdio: capture ? ['ignore', 'pipe', 'pipe'] : [stdin, 'inherit', 'inherit'] });
+    shell: safeWindows, env: nestedNpmEnv(), stdio: capture ? ['ignore', 'pipe', 'pipe'] : [stdin, 'inherit', 'inherit'] });
   if (result.error) throw Error(`${file}: ${result.error.message}`);
   if (result.status !== 0) throw Error(`${file} ${args.join(' ')} failed (${result.status ?? result.signal})${capture ? '\n' + result.stderr : ''}`);
   return result.stdout ?? '';
 }
 
+function runPackage(pkg, binary, args, options) {
+  return command('npx', npmPackageArgs(pkg, binary, args), options);
+}
+
 function help() {
-  console.log(`Theks AI Infra v0.2.0\nUsage: theks-ai-infra <install|update|doctor> [--setup-node] [--skills-only] [--dry-run]\n\ninstall: install global Theks skills + pinned Context Mode and validate.\nupdate: update only Theks skills (discover new ones), reconcile pinned Context Mode.\ndoctor: inspect versions, skill inventory and Context Mode without repair prompts.\n--setup-node: explicit Linux/WSL user-scope Node 24 provisioning with NVM; may set default for new shells.\n--skills-only: omit Context Mode setup/diagnostics.\n--dry-run: show plan without making changes.\nRun as the coding-agent user, using authorized Git SSH credentials. No sudo.`);
+  console.log(`Theks AI Infra v0.2.1\nUsage: theks-ai-infra <install|update|doctor> [--setup-node] [--skills-only] [--dry-run]\n\ninstall: install global Theks skills + pinned Context Mode and validate.\nupdate: update only Theks skills (discover new ones), reconcile pinned Context Mode.\ndoctor: inspect versions, skill inventory and Context Mode without repair prompts.\n--setup-node: explicit Linux/WSL user-scope Node 24 provisioning with NVM; may set default for new shells.\n--skills-only: omit Context Mode setup/diagnostics.\n--dry-run: show plan without making changes.\nRun as the coding-agent user, using authorized Git SSH credentials. No sudo.`);
 }
 
 function plan(o) {
@@ -58,7 +72,7 @@ function plan(o) {
 function main() {
   const o = parseArgs(process.argv.slice(2));
   if (o.command === 'help') return help();
-  console.log(`Theks AI Infra 0.2.0 | Node ${process.version}`);
+  console.log(`Theks AI Infra 0.2.1 | Node ${process.version}`);
   if (o.dryRun) return plan(o).forEach((v, i) => console.log(`${i + 1}. ${v}`));
   if (!compatible(process.version)) {
     if (!o.setupNode) throw Error('Node >=24.15.0 required. In Linux/WSL run install --setup-node (user scope), or select an existing compatible Node.');
@@ -68,18 +82,18 @@ function main() {
     command('bash', [bootstrap, fileURLToPath(import.meta.url), ...process.argv.slice(2)]);
     return;
   }
-  if (o.command === 'install') command('npx', ['--yes','skills','add',SOURCE,'--global','--agent','opencode','--skill','*','--yes']);
-  if (o.command === 'update') command('npx', ['--yes','skills','update','--global','--source',SOURCE,'--discover','--yes']);
-  command('npx', ['--yes','skills','list','--global']);
+  if (o.command === 'install') runPackage('skills', 'skills', ['add',SOURCE,'--global','--agent','opencode','--skill','*','--yes']);
+  if (o.command === 'update') runPackage('skills', 'skills', ['update','--global','--source',SOURCE,'--discover','--yes']);
+  runPackage('skills', 'skills', ['list','--global']);
   if (o.skillsOnly) return;
   const plugins = command('opencode', ['plugin','list'], { capture: true });
   const installed = installedContextVersion(plugins);
   if (o.command !== 'doctor') {
     if (!installed) command('opencode', ['plugin','add',`context-mode@${CONTEXT_MODE}`]);
     else if (installed !== CONTEXT_MODE) throw Error(`Context Mode ${installed} is already installed; expected ${CONTEXT_MODE}. Refusing automatic replacement. Review version compatibility first.`);
-    command('npx', ['--yes',`context-mode@${CONTEXT_MODE}`,'setup','--yes','--agents','opencode']);
+    runPackage(`context-mode@${CONTEXT_MODE}`, 'context-mode', ['setup','--yes','--agents','opencode']);
   } else if (installed !== CONTEXT_MODE) throw Error(`Context Mode version detected: ${installed ?? 'not installed'}; expected ${CONTEXT_MODE}. Run install (no automatic repair in doctor).`);
-  command('npx', ['--yes',`context-mode@${CONTEXT_MODE}`,'doctor','--agents','opencode'], { stdin: 'ignore' });
+  runPackage(`context-mode@${CONTEXT_MODE}`, 'context-mode', ['doctor','--agents','opencode'], { stdin: 'ignore' });
   console.log('Validation complete. Restart/reopen the coding agent when safe; no service was restarted by this CLI.');
 }
 

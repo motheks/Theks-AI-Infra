@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.1
+
+- Fix nested npm execution: explicitly select the `skills` and `context-mode` packages, isolate inherited npm package/call configuration, and preserve SSH credentials and other environment settings.
+- Add regression coverage for nested npm package selection.
+
 ## 0.2.0
 
 - Add private Git-backed `theks-ai-infra` CLI with install/update/doctor and optional Linux/WSL Node setup.
