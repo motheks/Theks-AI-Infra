@@ -4,10 +4,7 @@
 
 - Switch public distribution to HTTPS without requiring GitHub SSH credentials. Scope updates to the Theks repository and document migration of legacy SSH locks.
 - Add regression coverage for the public source and update selector.
-- Resolve the CI event ref before checkout and fail closed unless HEAD matches the triggering commit exactly.
-
-
-
+- Select the Git object format (SHA-1 or SHA-256) from the event commit, resolve the event ref before checkout, and fail closed unless HEAD matches the triggering commit exactly.
 - Document project mission and architecture in English and Brazilian Portuguese.
 - Add Apache 2.0 license for original work, recognize Clean Code's author and preserve external reference provenance.
 - Add contribution/review and security policies, pull-request checklist, CODEOWNERS, and deterministic GitHub Actions quality gate with read-only permissions, pinned actions and repository hygiene checks.
