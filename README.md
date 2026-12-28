@@ -79,7 +79,7 @@ npx --yes --package=git+https://github.com/motheks/Theks-AI-Infra.git#main -- th
 npx --yes --package=git+https://github.com/motheks/Theks-AI-Infra.git#main -- theks-ai-infra memory doctor
 ```
 
-See [dependency governance](integrations/dependencies/README.md) for exact version pins and daily metadata-only update proposals. No automatic pin changes or merges.
+See [dependency governance](integrations/dependencies/README.md) for exact version pins and daily release-metadata update PRs with proposed version pins. No changes to active pins before manual merge.
 
 ## Quick start
 

@@ -48,4 +48,4 @@ Apache 2.0 para o conteúdo original do projeto. Materiais e ferramentas de terc
 
 ## Atualizações de dependências
 
-O manifesto central fixa versões do AI Memory, Context Mode e Skills CLI. OpenAgentsControl é acompanhado sem modificar a instalação de cada projeto. O workflow diário propõe versões novas em PR, sem mudar os pins ativos nem fazer merge automático. Veja [governança de dependências](integrations/dependencies/README.md).
+O manifesto central fixa versões do AI Memory, Context Mode e Skills CLI. OpenAgentsControl é acompanhado sem modificar a instalação de cada projeto. O workflow diário propõe versões novas e alterações do manifesto em PR, sem mudar os pins ativos da main nem fazer merge automático. Veja [governança de dependências](integrations/dependencies/README.md).

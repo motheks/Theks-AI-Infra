@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { dependencies, stableVersion, newer, packageSpec, releaseEndpoint, candidateOf } from '../bin/dependencies.mjs';
+import { dependencies, stableVersion, newer, packageSpec, releaseEndpoint, candidateOf, proposedPin } from '../bin/dependencies.mjs';
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { memoryAsset, verifyArchive, extractBinary } from '../bin/memory.mjs';
@@ -16,12 +16,12 @@ test('stable version comparison, no prerelease or downgrade', () => {
   assert.throws(() => stableVersion('latest'));
 });
 test('managed packages use exact pins; OAC is watch-only', () => {
-  assert.equal(packageSpec('skills'), 'skills@1.12.2');
-  assert.equal(packageSpec('context-mode'), 'context-mode@2.2.25');
+  assert.equal(packageSpec('skills'), 'skills@'+dependencies.skills.version);
+  assert.equal(packageSpec('context-mode'), 'context-mode@'+dependencies['context-mode'].version);
   assert.throws(() => packageSpec('openagentscontrol'));
 });
 test('candidate discovery is metadata only, rejects invalid tags and skips prereleases', () => {
-  const d = dependencies['ai-memory'];
+  const d = {...dependencies['ai-memory'],version:'3.8.3'};
   assert.equal(releaseEndpoint(d),'https://api.github.com/repos/akitaonrails/ai-memory/releases/latest');
   assert.equal(candidateOf(d,{tag_name:'v3.8.3'}), null);
   assert.equal(candidateOf(d,{tag_name:'v4.0.0',prerelease:true}),null);
@@ -34,7 +34,7 @@ test('memory pilot needs explicit subcommand and is limited to supported hosts',
   assert.throws(()=>parseArgs(['install','--memory']));
   assert.throws(()=>parseArgs(['memory','setup']));
   assert.throws(()=>memoryAsset('win32','x64'));
-  assert.match(memoryAsset('linux','x64').url,/v3\.8\.3\/ai-memory-linux-x86_64\.tar\.gz$/);
+  assert.ok(memoryAsset('linux','x64').url.endsWith('/v'+dependencies['ai-memory'].version+'/ai-memory-linux-x86_64.tar.gz'));
   assert.match(memoryAsset('linux','arm64').url,/aarch64\.tar\.gz$/);
 });
 test('memory checksum rejects changed archive', async () => {
@@ -61,4 +61,18 @@ test('extract one verified archive member without unpacking the tree', {skip:pro
     assert.deepEqual(readFileSync(target),fake);
     assert.throws(()=>extractBinary(archive,target),/EEXIST/);
   } finally { rmSync(dir,{recursive:true,force:true}); }
+});
+
+test('proposed pins require both exact release asset digests and never mutate the current lock', () => {
+  const d={...dependencies['ai-memory'],version:'3.8.3'};
+  const candidate={proposed:'4.0.0'};
+  assert.equal(proposedPin('ai-memory',d,candidate,{assets:[]}),null);
+  const assetEntries=Object.values(d.assets).map(a=>({name:a.name,state:'uploaded',digest:'sha256:'+'a'.repeat(64)}));
+  assert.equal(proposedPin('ai-memory',d,candidate,{assets:assetEntries.slice(1)}),null);
+  const pin=proposedPin('ai-memory',d,candidate,{assets:assetEntries});
+  assert.equal(pin.version,'4.0.0');
+  assert.equal(pin.assets.x64.sha256,'a'.repeat(64));
+  assert.equal(d.version,'3.8.3');
+  assert.notEqual(pin.assets,d.assets);
+  assert.equal(proposedPin('skills',{...dependencies.skills,version:'1.0.0'},{proposed:'2.0.0'},{}).version,'2.0.0');
 });

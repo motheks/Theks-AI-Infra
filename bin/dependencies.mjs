@@ -28,3 +28,24 @@ export function candidateOf(d, response) {
   if (!newer(version, d.version)) return null;
   return { pinned: stableVersion(d.version), proposed: version, source: d.source === 'npm' ? 'https://www.npmjs.com/package/' + d.package + '/v/' + version : 'https://github.com/' + d.repository + '/releases/tag/v' + version };
 }
+
+// Prepare a proposed lock entry only. The trusted-main job writes it on a PR branch,
+// never commits directly to main. Asset digest availability is fail-closed.
+export function proposedPin(name, dependency, candidate, response) {
+  if (!candidate || !newer(candidate.proposed,dependency.version)) return null;
+  if (dependency.source === 'npm' && dependency.mode === 'managed' && dependency.package === name) {
+    return {...dependency, version: candidate.proposed};
+  }
+  if (name === 'openagentscontrol' && dependency.mode === 'watch-only') {
+    return {...dependency, version:candidate.proposed};
+  }
+  if (name !== 'ai-memory' || dependency.repository !== 'akitaonrails/ai-memory' || dependency.mode !== 'pilot') return null;
+  const assets = {};
+  for (const [arch, current] of Object.entries(dependency.assets)) {
+    const matches = Array.isArray(response.assets) ? response.assets.filter(asset => asset.name === current.name && asset.state === 'uploaded') : [];
+    if (matches.length !== 1 || !/^sha256:[0-9a-f]{64}$/.test(matches[0].digest ?? '')) return null;
+    assets[arch] = {name:current.name, sha256:matches[0].digest.slice(7)};
+  }
+  if (!assets.x64 || !assets.arm64) return null;
+  return {...dependency,version:candidate.proposed,assets};
+}

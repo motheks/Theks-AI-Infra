@@ -42,12 +42,12 @@ jobs:
           package-manager-cache: false
       - name: Read upstream release metadata without installing anything
         run: node scripts/check-dependencies.mjs
-      - name: Create candidate proposal only
+      - name: Create dependency proposal without merging
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
-          git diff --quiet -- integrations/dependencies/candidates.json && exit 0
+          git diff --quiet -- integrations/dependencies/candidates.json integrations/dependencies/lock.json && exit 0
           existing=$(gh pr list --state open --limit 100 --json headRefName --jq 'any(.[]; .headRefName | startswith("automation/dependency-candidates-"))')
           if [[ "$existing" == true ]]; then
             echo "An existing dependency proposal awaits maintainer review."
@@ -57,7 +57,7 @@ jobs:
           git switch -c "$branch"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -- integrations/dependencies/candidates.json
+          git add -- integrations/dependencies/candidates.json integrations/dependencies/lock.json
           git commit -m "chore(deps): propose upstream release candidates"
           git push origin "$branch"
-          gh pr create --base main --head "$branch" --title "Review dependency release candidates" --body "Metadata-only proposal. Active pins are unchanged. Review release notes, checksums, compatibility and data migrations before changing lock.json. No automatic merge or approval."
+          gh pr create --base main --head "$branch" --title "Review dependency release candidates" --body "Proposed version pins from public metadata, including release asset digests when available. Active main pins remain unchanged until manual merge. Review release notes, publisher checksums, compatibility and data migrations; candidates missing verified digests require a manual pin change. No automatic merge or approval."
