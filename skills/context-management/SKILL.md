@@ -2,12 +2,14 @@
 name: context-management
 description: Maintain project intelligence incrementally using Git diffs, evidence-linked documentation and context routing. Use at onboarding, after significant code changes and when documentation conflicts with implementation.
 metadata:
-  version: "1.1.0"
+  version: "1.2.0"
 ---
 
 # Context lifecycle
 
 Use the repository's established source of truth (`docs/brain`, OAC context, ADRs or equivalent). Do not create a competing knowledge base. Keep shared engineering standards in global skills and domain facts in the project. Prefer navigation indexes and short evidence summaries referencing canonical documents.
+
+For routine navigation and bounded Git queries, use native tools; apply context-efficiency for large output. Do not run the full drift workflow for trivial edits without contract or documentation impact.
 
 ## Drift inspection
 
