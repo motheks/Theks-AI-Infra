@@ -2,18 +2,18 @@
   "schema": 1,
   "dependencies": {
     "ai-memory": {
-      "version": "3.8.3",
+      "version": "3.8.4",
       "source": "github",
       "repository": "akitaonrails/ai-memory",
       "mode": "pilot",
       "assets": {
         "x64": {
           "name": "ai-memory-linux-x86_64.tar.gz",
-          "sha256": "52753223cdc0175d5c795b7a586d0a44cc9c7c86c62f12b9945ce86037496b1f"
+          "sha256": "9c48ab632bf1525ff3dd9dbcfd4317542c17767c140389cf85a2715c1886fcb2"
         },
         "arm64": {
           "name": "ai-memory-linux-aarch64.tar.gz",
-          "sha256": "a39a0ea58a809580a33512a87f9700e2647d73e1dba6dba081369381596187ed"
+          "sha256": "6647615b8a4c02f50eabcad6b5fc30173522067eca1a0ec201d8bc7a50606fe9"
         }
       }
     },
@@ -24,7 +24,7 @@
       "mode": "managed"
     },
     "skills": {
-      "version": "1.12.2",
+      "version": "1.13.1",
       "source": "npm",
       "package": "skills",
       "mode": "managed"

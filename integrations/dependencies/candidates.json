@@ -1,1 +1,14 @@
-{}
+{
+  "ai-memory": {
+    "pinned": "3.8.3",
+    "proposed": "3.8.4",
+    "source": "https://github.com/akitaonrails/ai-memory/releases/tag/v3.8.4",
+    "status": "proposed-lock-change"
+  },
+  "skills": {
+    "pinned": "1.12.2",
+    "proposed": "1.13.1",
+    "source": "https://www.npmjs.com/package/skills/v/1.13.1",
+    "status": "proposed-lock-change"
+  }
+}
