@@ -7,6 +7,7 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { pipeline } from 'node:stream/promises';
 import { Readable } from 'node:stream';
+import { pilotCommand } from './memory-pilot.mjs';
 import { dependencies, stableVersion } from './dependencies.mjs';
 
 export function memoryAsset(platform = process.platform, arch = process.arch) {
@@ -41,6 +42,7 @@ export function extractBinary(archive, target) {
   } finally { closeSync(check); }
 }
 export async function memoryCommand(action, { dryRun = false, root = join(homedir(), '.local', 'share', 'theks-ai-infra', 'ai-memory') } = {}) {
+  if (['hooks','env','authorize','capture-doctor'].includes(action)) return pilotCommand(action, { dryRun, root, verify: () => memoryCommand('doctor', { root }) });
   const asset = memoryAsset(), dest = join(root, asset.version), archive = join(dest, asset.name);
   console.log('AI Memory pilot version ' + asset.version + ' (no automatic activation)');
   if (action === 'plan' || dryRun) {
