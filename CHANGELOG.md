@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.5.0](https://github.com/motheks/Theks-AI-Infra/compare/v0.4.0...v0.5.0) (2026-12-29)
+
+
+### Features
+
+* prefer native tools for bounded agent operations ([616f0e7](https://github.com/motheks/Theks-AI-Infra/commit/616f0e782ec913aaae48a1abd737c0a048525936204c31f300d4c3b3dcb988c1))
+* prefer native tools for bounded agent operations ([3967fc5](https://github.com/motheks/Theks-AI-Infra/commit/3967fc54d40c41e7cb67ad75f95724ee3f11764c640a8d04f334cd27ebff90ef))
+
 ## [0.4.0](https://github.com/motheks/Theks-AI-Infra/compare/v0.3.1...v0.4.0) (2026-12-28)
 
 
