@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.6.0](https://github.com/motheks/Theks-AI-Infra/compare/v0.5.1...v0.6.0) (2026-12-30)
+
+
+### Features
+
+* adaptive security policy and managed runner planning ([ecbe0db](https://github.com/motheks/Theks-AI-Infra/commit/ecbe0dbabe049c33d08e15bc6950eb7f6193abbe93ab755697ff3815984d466d))
+* operational security discovery and environment declaration ([c15f9dc](https://github.com/motheks/Theks-AI-Infra/commit/c15f9dc45c4d97f2a56e1a303864b328d67d3d331b628a5e122b29562df86df6))
+
 ## [0.5.1](https://github.com/motheks/Theks-AI-Infra/compare/v0.5.0...v0.5.1) (2026-12-29)
 
 
