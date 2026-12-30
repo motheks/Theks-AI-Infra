@@ -153,4 +153,6 @@ Original Theks AI Infra content, including the original Clean Code skill authore
 
 
 ## Operational security (discovery preview)
-After installation, use the same npx package invocation with `theks-ai-infra configure` to declare dev/staging/prod/mixed/unknown and production access. `security scan` inventories local marker presence and selected variable names only; `security status` reports the declaration. No secrets, network probes, service changes or technical enforcement. All environments remain protected by policy until independently verified. The user-owned profile is not a security boundary.
+After installation, use the same npx package invocation with `theks-ai-infra configure` to declare dev/staging/prod/mixed/unknown and production access. `security scan` inventories local marker presence and selected variable names only; `security status` reports the declaration. No secrets, network probes, service changes or technical enforcement. Routine DEV work is autonomous; sensitive operations require verified targets. The user-owned profile is not a security boundary.
+
+Managed runners (preview): `run discover`, `run init --adapter=laravel --plan`, `run init --adapter=laravel`, `run migrate --plan`. Manifest is reusable and never overwritten. Execution is blocked pending verified target adapters; no migration is executed. Every migration must be announced before and reported after execution.

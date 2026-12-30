@@ -6,7 +6,10 @@ import {join} from 'node:path';
 import {assess,inventory,loadProfile,saveProfile} from '../bin/security.mjs';
 import {parseArgs} from '../bin/theks-ai-infra.mjs';
 test('declarations never establish isolation or enforcement',()=>{
- for(const role of ['dev','staging','prod','mixed','unknown']) assert.equal(assess({role,productionAccess:'none'}).policy,'protected');
+ assert.equal(assess({role:'dev',productionAccess:'none'}).policy,'development-autonomy');
+ assert.equal(assess({role:'dev',productionAccess:'write'}).policy,'mixed-target-restricted');
+ assert.equal(assess({role:'prod',productionAccess:'none'}).policy,'production-restricted');
+ assert.equal(assess(null).policy,'unknown-sensitive-restricted');
  assert.equal(assess(null).isolationVerified,false);
 });
 test('profile roundtrip excludes secrets and invalid profiles fail closed',()=>{

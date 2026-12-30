@@ -44,7 +44,7 @@ export function inventory(cwd = process.cwd(), env = process.env) {
   return {platform:platform(),indicators,scope:'Current directory, selected environment variable names and system marker existence only; no values, network probes, service or privilege verification.'};
 }
 export function assess(p) {
-  return {declaredRole:p?.role ?? 'unknown',declaredProductionAccess:p?.productionAccess ?? 'unknown',policy:'protected',isolationVerified:false,enforcement:'not implemented',reason:'Declaration and local indicators do not establish effective destination, identity or isolation.'};
+  return {declaredRole:p?.role ?? 'unknown',declaredProductionAccess:p?.productionAccess ?? 'unknown',policy:!p || p.role === 'unknown' ? 'unknown-sensitive-restricted' : p.role === 'prod' ? 'production-restricted' : p.role === 'mixed' || p.productionAccess !== 'none' ? 'mixed-target-restricted' : 'development-autonomy',isolationVerified:false,enforcement:'not implemented',reason:'Declaration and local indicators do not establish effective destination, identity or isolation.'};
 }
 export async function securityCommand(action,{dryRun=false,path=profilePath()}={}) {
   if (action === 'configure') {
