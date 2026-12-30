@@ -49,3 +49,6 @@ Apache 2.0 para o conteúdo original do projeto. Materiais e ferramentas de terc
 ## Atualizações de dependências
 
 O manifesto central fixa versões do AI Memory, Context Mode e Skills CLI. OpenAgentsControl é acompanhado sem modificar a instalação de cada projeto. O workflow diário propõe versões novas e alterações do manifesto em PR, sem mudar os pins ativos da main nem fazer merge automático. Veja [governança de dependências](integrations/dependencies/README.md).
+
+## Segurança operacional (prévia de descoberta)
+Após instalar, use a mesma chamada npx com `theks-ai-infra configure` para declarar dev/staging/prod/mixed/unknown e acesso à produção. `security scan` inventaria apenas presença de marcadores locais e nomes de variáveis selecionadas; `security status` mostra a declaração. Sem segredos, sondagens de rede, alterações de serviços ou bloqueios técnicos. Todos os ambientes permanecem protegidos pela política até validação independente. O perfil editável pelo usuário não é uma barreira de segurança.

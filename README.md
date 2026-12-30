@@ -151,3 +151,6 @@ Use a branch/PR for changes, run checks, review diffs, update CHANGELOG and vers
 
 Original Theks AI Infra content, including the original Clean Code skill authored by Matheus (@motheks), is licensed under [Apache License 2.0](LICENSE). Third-party systems and referenced materials retain their respective licenses. See [NOTICE](NOTICE). Theks AI Infra is an independent project and is not affiliated with the maintainers of the integrated tools.
 
+
+## Operational security (discovery preview)
+After installation, use the same npx package invocation with `theks-ai-infra configure` to declare dev/staging/prod/mixed/unknown and production access. `security scan` inventories local marker presence and selected variable names only; `security status` reports the declaration. No secrets, network probes, service changes or technical enforcement. All environments remain protected by policy until independently verified. The user-owned profile is not a security boundary.
