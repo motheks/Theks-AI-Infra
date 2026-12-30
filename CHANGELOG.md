@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.7.0](https://github.com/motheks/Theks-AI-Infra/compare/v0.6.0...v0.7.0) (2026-12-30)
+
+
+### Features
+
+* add explicit read-only database diagnostic probes ([433d14a](https://github.com/motheks/Theks-AI-Infra/commit/433d14a8f2e88506ae06d27f54cd61fc1b9984e8b83471cb61e2c4fe21d3b287))
+* PostgreSQL and MySQL database diagnostic probes ([0b8b4cf](https://github.com/motheks/Theks-AI-Infra/commit/0b8b4cf018a9a960962460d70f6dcfc81a492169ed90b801760ad69ebd2cc312))
+
 ## [0.6.0](https://github.com/motheks/Theks-AI-Infra/compare/v0.5.1...v0.6.0) (2026-12-30)
 
 
