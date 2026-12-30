@@ -1,0 +1,2 @@
+# Environment discovery
+Inventory architecture, runtime, databases, external services, identities, tools, agents, caches, scripts, concurrent changes and recovery mechanisms. Inspect only authorized metadata; never collect secrets. Validate actual server, database/schema, authenticated and effective identity, privilege inheritance, cached configuration, secondary connections and process origin. Use exact authorized resource allowlists. Unknown or inconsistent destinations fail closed for sensitive operations. A local inventory is not proof of isolation.

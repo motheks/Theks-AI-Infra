@@ -4,6 +4,8 @@ import { fileURLToPath } from 'node:url';
 import { homedir } from 'node:os';
 import { realpathSync, readFileSync } from 'node:fs';
 import { dependencies, packageSpec } from './dependencies.mjs';
+import { runnerCommand } from './runners.mjs';
+import { securityCommand } from './security.mjs';
 import { memoryCommand } from './memory.mjs';
 import { commandTemplate, reconcileCommands } from './project-commands.mjs';
 
@@ -26,6 +28,21 @@ export function compatible(version) {
 export function parseArgs(argv) {
   if (argv.length === 0 || argv.includes('--help') || argv.includes('-h')) return { command: 'help' };
   const [command, ...flags] = argv;
+  if (command === 'run') {
+    const [action,...opts]=flags;
+    if (!['discover','init','migrate','test','seed','backup','deploy'].includes(action)) throw Error('Unknown runner action');
+    const adapter=opts.find(v=>v.startsWith('--adapter='))?.slice(10);
+    if (opts.some(v=>v!=='--plan' && !(action==='init' && v.startsWith('--adapter='))) || opts.length>2) throw Error('Invalid runner options');
+    return {command,action,plan:opts.includes('--plan'),adapter};
+  }
+  if (command === 'configure') {
+    if (flags.some(f => f !== '--dry-run')) throw Error('configure supports --dry-run only.');
+    return {command, dryRun:flags.includes('--dry-run')};
+  }
+  if (command === 'security') {
+    if (flags.length !== 1 || !['scan','status'].includes(flags[0])) throw Error('security supports scan or status.');
+    return {command,action:flags[0]};
+  }
   if (command === 'memory') {
     const [action = 'plan', ...options] = flags;
     if (!['plan','install','doctor'].includes(action) || options.some(f => f !== '--dry-run')) throw Error('Memory supports plan, install or doctor [--dry-run].');
@@ -72,7 +89,7 @@ function runPackage(pkg, binary, args, options) {
 }
 
 function help() {
-  console.log(`Theks AI Infra v${VERSION}\nUsage: theks-ai-infra <install|update|doctor> [--setup-node] [--skills-only] [--dry-run]\n       theks-ai-infra <onboard|sync> [--run|--dry-run]\n       theks-ai-infra memory <plan|install|doctor> [--dry-run]\n\ninstall: install skills, Context Mode and global project workflow commands.\nupdate: update only Theks skills and reconcile Context Mode and commands.\nmemory: explicitly stage or verify the pinned AI Memory Linux/WSL release binary; no activation or hooks.\ndoctor: inspect versions, skills, commands and Context Mode without repair prompts.\nonboard/sync: show the project workflow; --run invokes OpenCode for a read-only proposal, without automatic approval. In Orca use /theks-onboard or /theks-sync to approve and apply a plan.\n--setup-node: explicit Linux/WSL user-scope Node 24 provisioning with NVM; may set default for new shells.\n--skills-only: omit Context Mode and command installation/diagnostics.\n--dry-run: show plan without making changes.\nRun as the coding-agent user, using public HTTPS (no SSH key required). No sudo.`);
+  console.log(`Theks AI Infra v${VERSION}\nUsage: theks-ai-infra <install|update|doctor> [--setup-node] [--skills-only] [--dry-run]\n       theks-ai-infra <onboard|sync> [--run|--dry-run]\n       theks-ai-infra run <discover|init|migrate|test|seed|backup|deploy> [--plan] [--adapter=NAME]\n       theks-ai-infra configure [--dry-run]\n       theks-ai-infra security <scan|status>\n       theks-ai-infra memory <plan|install|doctor> [--dry-run]\n\ninstall: install skills, Context Mode and global project workflow commands.\nupdate: update only Theks skills and reconcile Context Mode and commands.\nmemory: explicitly stage or verify the pinned AI Memory Linux/WSL release binary; no activation or hooks.\ndoctor: inspect versions, skills, commands and Context Mode without repair prompts.\nonboard/sync: show the project workflow; --run invokes OpenCode for a read-only proposal, without automatic approval. In Orca use /theks-onboard or /theks-sync to approve and apply a plan.\n--setup-node: explicit Linux/WSL user-scope Node 24 provisioning with NVM; may set default for new shells.\n--skills-only: omit Context Mode and command installation/diagnostics.\n--dry-run: show plan without making changes.\nRun as the coding-agent user, using public HTTPS (no SSH key required). No sudo.`);
 }
 
 function plan(o) {
@@ -90,6 +107,8 @@ async function main() {
   const o = parseArgs(process.argv.slice(2));
   if (o.command === 'help') return help();
   console.log(`Theks AI Infra ${VERSION} | Node ${process.version}`);
+  if (o.command === 'run') return runnerCommand(o.action,o);
+  if (o.command === 'configure' || o.command === 'security') return securityCommand(o.action ?? 'configure', {dryRun:o.dryRun});
   if (o.command === 'memory') return memoryCommand(o.action, { dryRun: o.dryRun });
   if (['onboard', 'sync'].includes(o.command)) {
     const template = commandTemplate(`theks-${o.command}`).replace(/^---\n[\s\S]*?\n---\n/, '').trim();
@@ -112,6 +131,7 @@ async function main() {
   if (o.command === 'install') runPackage(SKILLS_PACKAGE, 'skills', ['add',SOURCE,'--global','--agent','opencode','--skill','*','--yes']);
   if (o.command === 'update') runPackage(SKILLS_PACKAGE, 'skills', ['update','--global','--source',SOURCE_SELECTOR,'--discover','--yes']);
   runPackage(SKILLS_PACKAGE, 'skills', ['list','--global']);
+  if (o.command !== 'doctor') console.log('Environment declaration: run theks-ai-infra configure using the same npx package invocation. Unknown sensitive operations remain restricted by policy; technical enforcement is not installed.');
   if (o.skillsOnly) return;
   const plugins = command('opencode', ['plugin','list'], { capture: true });
   const installed = installedContextVersion(plugins);
