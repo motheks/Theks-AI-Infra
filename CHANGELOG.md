@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.1](https://github.com/motheks/Theks-AI-Infra/compare/v0.5.0...v0.5.1) (2026-12-29)
+
+
+### Bug Fixes
+
+* mitigate indirect prompt injection in context-efficiency ([c636f39](https://github.com/motheks/Theks-AI-Infra/commit/c636f39c76b2082520e8e8d91509bbeb8048ed41009a00085fdac3bc0a435d5d))
+
 ## [0.5.0](https://github.com/motheks/Theks-AI-Infra/compare/v0.4.0...v0.5.0) (2026-12-29)
 
 
