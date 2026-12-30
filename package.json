@@ -1,6 +1,6 @@
 {
   "name": "@theks/ai-infra",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "private": true,
   "license": "Apache-2.0",
   "description": "Theks shared AI engineering infrastructure and setup CLI",
