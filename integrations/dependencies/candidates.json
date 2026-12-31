@@ -1,14 +1,14 @@
 {
   "ai-memory": {
-    "pinned": "3.8.3",
-    "proposed": "3.8.4",
-    "source": "https://github.com/akitaonrails/ai-memory/releases/tag/v3.8.4",
+    "pinned": "3.8.4",
+    "proposed": "3.8.5",
+    "source": "https://github.com/akitaonrails/ai-memory/releases/tag/v3.8.5",
     "status": "proposed-lock-change"
   },
-  "skills": {
-    "pinned": "1.12.2",
-    "proposed": "1.13.1",
-    "source": "https://www.npmjs.com/package/skills/v/1.13.1",
+  "context-mode": {
+    "pinned": "2.2.25",
+    "proposed": "2.2.26",
+    "source": "https://www.npmjs.com/package/context-mode/v/2.2.26",
     "status": "proposed-lock-change"
   }
 }
