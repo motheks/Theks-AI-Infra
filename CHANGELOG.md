@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.8.0](https://github.com/motheks/Theks-AI-Infra/compare/v0.7.0...v0.8.0) (2027-01-02)
+
+
+### Features
+
+* add Architecture Guard and contextual design assessment ([#16](https://github.com/motheks/Theks-AI-Infra/issues/16)) ([cbc3587](https://github.com/motheks/Theks-AI-Infra/commit/cbc3587ddfad7e8d9cb811ebd711e0d9abdae74746be9692b16778cfbcfd39c7))
+
 ## [0.7.0](https://github.com/motheks/Theks-AI-Infra/compare/v0.6.0...v0.7.0) (2026-12-30)
 
 
