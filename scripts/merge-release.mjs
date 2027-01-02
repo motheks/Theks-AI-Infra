@@ -56,35 +56,28 @@ export function isReleasePull(pr, appSlug) {
     /^chore\(main\): release \d+\.\d+\.\d+$/.test(pr.title));
 }
 
-async function main() {
-  const token = process.env.RELEASE_TOKEN;
-  const slug = process.env.RELEASE_APP_SLUG;
-  const event = JSON.parse(await readFile(process.env.GITHUB_EVENT_PATH, 'utf8'));
-  const run = event.workflow_run;
-  if (!token || !slug || process.env.GITHUB_REPOSITORY !== REPOSITORY ||
+export async function processRelease({ api, run, slug, repository }) {
+  if (!slug || repository !== REPOSITORY ||
       run?.event !== 'pull_request' || run.conclusion !== 'success' ||
       run.path !== '.github/workflows/validate.yml' || run.head_branch !== RELEASE_BRANCH ||
       run.head_repository?.full_name !== REPOSITORY) {
     console.log('Release merge not eligible.');
     return;
   }
-  const api = async (path, method = 'GET', body) => {
-    const response = await fetch(`https://api.github.com/repos/${REPOSITORY}${path}`, {
-      method, headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json',
-        'X-GitHub-Api-Version': '2022-11-28' },
-      ...(body ? { body: JSON.stringify(body) } : {})
-    });
-    if (!response.ok) throw new Error(`GitHub API ${method} ${path.split('?')[0]}: ${response.status}`);
-    return response.json();
-  };
   const prs = await api(`/pulls?state=open&base=main&head=${encodeURIComponent('motheks:' + RELEASE_BRANCH)}&per_page=100`);
-  const pr = prs.find(p => p.head.sha === run.head_sha && isReleasePull(p, slug));
-  if (!pr) { console.log('No matching App release PR.'); return; }
+  const candidate = prs.find(p => p.head?.sha === run.head_sha && isReleasePull(p, slug));
+  if (!candidate) { console.log('No matching App release PR.'); return; }
+  const pr = await api(`/pulls/${candidate.number}`);
+  if (!isReleasePull(pr, slug) || pr.number !== candidate.number ||
+      pr.head.sha !== run.head_sha || pr.head.sha !== candidate.head.sha) {
+    throw new Error('Release PR changed; refusing merge.');
+  }
   const rules = await api('/rules/branches/main');
-  const required = rules.filter(r => r.type === 'required_status_checks')
+  const required = rules.filter(r => r.type === 'required_status_checks' &&
+    r.parameters?.strict_required_status_checks_policy === true)
     .flatMap(r => r.parameters?.required_status_checks ?? []);
   if (!required.some(c => c.context === 'Theks validation' && c.integration_id === 15368)) {
-    throw new Error('Required Theks validation rule is missing; refusing merge.');
+    throw new Error('Strict required Theks validation rule is missing; refusing merge.');
   }
   const checks = await api(`/commits/${pr.head.sha}/check-runs?check_name=Theks%20validation&filter=latest&per_page=100`);
   if (!checks.check_runs?.some(c => c.name === 'Theks validation' &&
@@ -107,9 +100,37 @@ async function main() {
   if (!validateReleaseContent(before, after, pr.title)) {
     throw new Error('Unexpected release changes; refusing merge.');
   }
+  const base = await api('/git/ref/heads/main');
+  if (!pr.base.sha || base.object?.sha !== pr.base.sha) {
+    throw new Error('Base branch changed; refusing merge.');
+  }
   const result = await api(`/pulls/${pr.number}/merge`, 'PUT', { sha: pr.head.sha, merge_method: 'squash' });
   if (!result.merged) throw new Error('GitHub did not merge the release.');
   console.log(`Merged validated release PR #${pr.number}.`);
+}
+
+async function main() {
+  const token = process.env.RELEASE_TOKEN;
+  const slug = process.env.RELEASE_APP_SLUG;
+  const event = JSON.parse(await readFile(process.env.GITHUB_EVENT_PATH, 'utf8'));
+  const run = event.workflow_run;
+  if (!token || !slug || process.env.GITHUB_REPOSITORY !== REPOSITORY ||
+      run?.event !== 'pull_request' || run.conclusion !== 'success' ||
+      run.path !== '.github/workflows/validate.yml' || run.head_branch !== RELEASE_BRANCH ||
+      run.head_repository?.full_name !== REPOSITORY) {
+    console.log('Release merge not eligible.');
+    return;
+  }
+  const api = async (path, method = 'GET', body) => {
+    const response = await fetch(`https://api.github.com/repos/${REPOSITORY}${path}`, {
+      method, headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json',
+        'X-GitHub-Api-Version': '2022-11-28' },
+      ...(body ? { body: JSON.stringify(body) } : {})
+    });
+    if (!response.ok) throw new Error(`GitHub API ${method} ${path.split('?')[0]}: ${response.status}`);
+    return response.json();
+  };
+  await processRelease({ api, run, slug, repository: process.env.GITHUB_REPOSITORY });
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
