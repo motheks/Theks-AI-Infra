@@ -13,3 +13,5 @@ O token do App é temporário, limitado ao repositório e às permissões solici
 Após o sucesso do PR quality gate, um workflow da branch padrão verifica o autor App exato, a branch de release no mesmo repositório, a base main, os três arquivos modificados esperados, as alterações exclusivas de versão e a preservação do histórico do changelog. Verifica o resultado obrigatório para o SHA exato e faz merge pela API com esse SHA esperado. O GitHub continua aplicando todas as regras. Nenhum código da PR é executado ou extraído com o token do App. Outras PRs e releases antigas de `github-actions[bot]` ficam fora da automação. Mudanças no formato da release exigem revisão manual.
 
 Para uma PR antiga criada com `GITHUB_TOKEN` aguardando aprovação, um mantenedor pode selecionar **Approve workflows to run**, aguardar **Theks validation** e revisar e fazer merge normalmente. Configurar o App não altera retroativamente o autor de PRs existentes.
+
+O monitor de dependências também usa essas credenciais do App para enviar a branch e criar a PR de proposta. Ele nunca faz merge. Sem o App, usa `GITHUB_TOKEN`, e o workflow pode exigir aprovação manual.
