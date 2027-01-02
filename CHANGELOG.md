@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.9.0](https://github.com/motheks/Theks-AI-Infra/compare/v0.8.0...v0.9.0) (2027-01-02)
+
+
+### Features
+
+* automate validated Release Please merges ([#18](https://github.com/motheks/Theks-AI-Infra/issues/18)) ([0033275](https://github.com/motheks/Theks-AI-Infra/commit/00332750551fa3eddb59826bae96f78ced6d551eecb305b5606b5ae32c75274e))
+
 ## [0.8.0](https://github.com/motheks/Theks-AI-Infra/compare/v0.7.0...v0.8.0) (2027-01-02)
 
 
