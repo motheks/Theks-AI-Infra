@@ -3,7 +3,7 @@ import { pathToFileURL } from 'node:url';
 
 const repoPattern = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})\/[A-Za-z0-9_.-]{1,100}$/;
 const namePattern = /^[a-z][a-z0-9-]{0,63}$/;
-const shaPattern = /^[a-f0-9]{40}$/;
+const shaPattern = /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/;
 const tagPattern = /^[A-Za-z0-9][A-Za-z0-9._+-]{0,99}$/;
 const datePattern = /^\d{4}-\d{2}-\d{2}$/;
 const channels = new Set(['commit', 'stable', 'prerelease', 'tag']);
@@ -122,8 +122,8 @@ export async function findManagedIssues(repository, request) {
   for (let page = 1; page <= 10; page++) {
     const items = await request('/repos/' + repository + '/issues?state=all&per_page=100&page=' + page);
     if (!Array.isArray(items)) throw Error('Invalid issue list');
-    result.push(...items.filter(item => !item.pull_request &&
-      typeof item.body === 'string' && item.body.includes('<!-- theks-upstream-monitor:')));
+    result.push(...items.filter(item => !item.pull_request && item.user?.login === 'github-actions[bot]' &&
+      typeof item.body === 'string' && /^<!-- theks-upstream-monitor:[a-z][a-z0-9-]{0,63} -->$/.test(item.body.split('\n')[0])));
     if (items.length < 100) return result;
   }
   throw Error('Issue pagination limit reached; cannot safely deduplicate');
@@ -135,8 +135,8 @@ export async function syncIssues(repository, results, request) {
   for (const { name, project, findings } of results) {
     if (!findings.length) continue;
     const marker = '<!-- theks-upstream-monitor:' + name + ' -->';
-    const matches = issues.filter(issue => issue.body.includes(marker));
-    if (matches.length > 1 || matches.some(issue => issue.user?.login !== 'github-actions[bot]')) {
+    const matches = issues.filter(issue => issue.body.split('\n')[0] === marker && issue.title === 'Upstream review: ' + name);
+    if (matches.length > 1) {
       throw Error('Conflicting managed issue; manual review required');
     }
     const body = issueBody(name, project, findings);
@@ -173,7 +173,11 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     if (process.argv.includes('--issues') && (!target || !process.env.GITHUB_TOKEN)) {
       throw Error('Issue mode requires GitHub Actions repository and token');
     }
-    console.log(JSON.stringify(await run(config, githubClient(process.env.GITHUB_TOKEN), target), null, 2));
+    const publicRequest = githubClient();
+    const privateRequest = githubClient(process.env.GITHUB_TOKEN);
+    const request = (path, options) => target && path.startsWith('/repos/' + target + '/issues')
+      ? privateRequest(path, options) : publicRequest(path, options);
+    console.log(JSON.stringify(await run(config, request, target), null, 2));
   } catch (error) {
     // Only locally generated errors are exposed. Network exceptions are normalized above.
     console.error(error.message);
