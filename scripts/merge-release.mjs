@@ -1,5 +1,4 @@
 import { readFile } from 'node:fs/promises';
-import { isDeepStrictEqual } from 'node:util';
 import { pathToFileURL } from 'node:url';
 
 export const RELEASE_BRANCH = 'release-please--branches--main--components--theks-ai-infra';
