@@ -22,7 +22,7 @@ A mudança de commit é um sinal para triagem. Pode não afetar a integração e
 2. Luna implementa apenas as mudanças aprovadas em uma branch, executa testes e envia um PR para revisão da Sol. Nenhuma atualização de dependência é implícita.
 3. Após a revisão, atualize explicitamente o `ref` para a referência exata revisada e `reviewedAt` para a data da revisão em PR. Atualize `observedAt` se registrar nova observação. Faça merge manual e feche a issue após o merge. Uma issue ainda pendente e fechada será reaberta na próxima execução.
 
-Execute localmente sem escrita com `node scripts/upstream-monitor.mjs`. Aplicam-se limites da API pública. Teste com `node --test tests/upstream-monitor.test.mjs`. O modo de issues usa o token existente do repositório apenas no workflow agendado/manual. Ele roda somente em `main`, com leitura de contents e escrita de issues. Não exige segredos adicionais. As execuções são serializadas; marcadores conflitantes e paginação incompleta falham para revisão manual.
+Execute localmente sem escrita com `node scripts/upstream-monitor.mjs`. Aplicam-se limites da API pública. Teste com `node --test tests/upstream-monitor.test.mjs`. O modo de issues usa o token existente do repositório apenas no workflow agendado/manual. Ele roda somente em `main`, com leitura de contents e escrita de issues. As consultas públicas upstream não usam o token; apenas as requisições de issues do repositório o utilizam. Não exige segredos adicionais. As execuções são serializadas; issues duplicadas do bot e paginação incompleta falham para revisão manual. Marcadores de terceiros são ignorados.
 
 ## Canais e falhas
 
