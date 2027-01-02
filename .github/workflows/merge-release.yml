@@ -36,7 +36,7 @@ jobs:
         env:
           GIT_DEFAULT_HASH: ${{ steps.git_format.outputs.format }}
         with:
-          ref: ${{ github.sha }}
+          ref: refs/heads/main
           persist-credentials: false
       - name: Verify trusted checkout revision
         run: test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
