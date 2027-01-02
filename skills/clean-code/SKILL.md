@@ -2,12 +2,12 @@
 name: clean-code
 description: "Write, review, debug, and refactor production-quality software. Apply pragmatic Clean Code, SOLID, KISS, DRY, and YAGNI principles; preserve behavior and repository conventions; improve readability, maintainability, security, reliability, and performance; verify changes with appropriate tests and static analysis. Use for implementation, debugging, code review, refactoring, project structure, frontend/backend architecture, modular monoliths, AI context efficiency, Docker/Compose, SQL, PostgreSQL/TimescaleDB, MariaDB and MySQL tasks."
 metadata:
-  version: "3.2.0"
+  version: "3.3.0"
   author: "Matheus (@motheks)"
   reference: "https://github.com/sickn33/agentic-awesome-skills/blob/main/plugins/agentic-awesome-skills-claude/skills/clean-code/SKILL.md"
 ---
 
-# Clean Code — Pragmatic Software Engineering v3.2
+# Clean Code — Pragmatic Software Engineering v3.3
 
 ## 1. Purpose and scope
 
@@ -76,7 +76,15 @@ When principles conflict, prioritize safety, correctness, required compatibility
 4. For bugs, use available evidence to isolate the root cause. Reproduce the issue or identify a focused regression test when feasible.
 5. Make a reasonable, reversible assumption when uncertainty is minor. Ask a focused question only when missing information materially affects correctness, authorization, or irreversible outcomes.
 
+### Mandatory contextual architecture assessment
+
+Before editing, inspect the affected files, their responsibilities, relevant callers/consumers and tests. Follow the change across boundaries only as far as needed. Identify mixed responsibilities, existing growth, coupling and likely change impact. Record a brief decision in the task context: reuse, local change, or proportional extraction, with evidence. For trivial changes this can be one sentence.
+
+If the requested change would worsen existing debt, propose a small extraction or incremental refactor with behavior-preserving tests. Keep unrelated cleanup out of scope. Seek approval for broader restructuring. File size and change frequency are signals for review, never automatic refactoring mandates. Use Architecture Guard selectively when metrics help; semantic judgments require reading code.
+
 ### Design and implement
+
+Apply the minimality principles inspired by [Ponytail](https://github.com/DietrichGebert/ponytail) by DietrichGebert. Reuse existing project capabilities first, then prefer native platform facilities over new dependencies. Choose the smallest architecturally coherent solution that meets the task. Preserve validation, security, accessibility and meaningful tests. Do not install Ponytail automatically.
 
 6. Select the simplest compatible solution. For high-risk or cross-cutting changes, identify affected contracts, data, failure modes, and migration or rollback implications before editing.
 7. Change only files and behavior necessary to satisfy the task. Preserve existing user edits, unrelated formatting, working integrations, and repository conventions.

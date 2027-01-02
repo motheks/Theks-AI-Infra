@@ -16,3 +16,5 @@ For technology-specific behavior, APIs, queries, migrations and compatibility, l
 Run focused tests and appropriate static/integration checks in safe environments. Use the project's existing test database safeguards; never run destructive checks against production. For a bug, use `root-cause-analysis`. Record commands, result codes, skipped checks and blockers. If reviewer/delegation is unavailable, disclose that independent review did not occur; do not fabricate approval.
 
 The orchestrator remains responsible for merging findings, proposing adjustments through the existing approval workflow, and presenting a concise final report with pending risks and context drift. Do not silently waive a failed critical gate.
+
+For changes that increase coupling or mix responsibilities, verify the `clean-code` contextual assessment and review affected consumers. Treat Architecture Guard findings as prompts for evidence-based review; size alone does not block a change. Check that reuse and native options were considered without sacrificing security or tests.

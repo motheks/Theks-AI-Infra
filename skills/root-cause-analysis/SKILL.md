@@ -24,3 +24,5 @@ metadata:
 - Proposed/applied fix, regression test, verification results, residual risk and pending approval.
 
 For example: do not infer that a numeric-looking business code is a database ID. Model the two input types explicitly and test leading zeros, nonmatching IDs, invalid codes and empty permissions.
+
+When a regression crosses responsibilities, inspect affected consumers and change history. Use the `clean-code` assessment to distinguish a focused correction from incremental extraction. Architecture Guard metrics can guide investigation and do not establish causality.

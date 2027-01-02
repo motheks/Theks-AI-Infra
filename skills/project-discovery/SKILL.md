@@ -18,3 +18,5 @@ Read existing `AGENTS.md`, agent configuration and context indexes first. Discov
 7. Verify discoverability through the actual host, context routing through the existing context scout, and effective delegation/permissions with a benign read-only task. Mark untested integrations clearly.
 
 For future changes, use `context-management` to detect drift. Do not keep secrets, personal data, production records or organization-specific knowledge in the shared skill repository.
+
+For relevant modules, identify responsibility boundaries and consumers from targeted evidence. Route architectural decisions to the mandatory contextual assessment in `clean-code`; use Architecture Guard metrics only when useful. Avoid a full scan for every task.

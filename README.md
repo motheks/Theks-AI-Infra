@@ -156,3 +156,19 @@ Original Theks AI Infra content, including the original Clean Code skill authore
 After installation, use the same npx package invocation with `theks-ai-infra configure` to declare dev/staging/prod/mixed/unknown and production access. `security scan` inventories local marker presence and selected variable names only; `security status` reports the declaration. No secrets, network probes, service changes or technical enforcement. Routine DEV work is autonomous; sensitive operations require verified targets. The user-owned profile is not a security boundary.
 
 Managed runners (preview): `run discover`, `run init --adapter=laravel --plan`, `run init --adapter=laravel`, `run migrate --plan`. Manifest is reusable and never overwritten. Execution is blocked pending verified target adapters; no migration is executed. Every migration must be announced before and reported after execution.
+
+## Architecture Guard
+
+The read-only guard reports objective signals for tracked source files. It does not infer responsibilities or replace code review. Use it when a change may increase coupling or existing debt.
+
+```bash
+npx --package=git+https://github.com/motheks/Theks-AI-Infra.git#main -- theks-ai-infra architecture scan
+node bin/theks-ai-infra.mjs architecture check --base=HEAD --changed --strict
+node bin/theks-ai-infra.mjs architecture scan --path=bin/example.mjs
+node bin/theks-ai-infra.mjs architecture report --json > architecture-baseline.json
+node bin/theks-ai-infra.mjs architecture check --baseline=architecture-baseline.json
+```
+
+`scan`, `check` and `report` are read-only. The shell redirection above explicitly creates a snapshot. Use a reviewed commit as `--base=REF` for PR comparisons. A snapshot includes tracked source metrics and can be committed as a baseline. Use `--changed --base=REF` to restrict reading to changed tracked source, or repeat `--path=PATH` for specific tracked files. Scoped reports cannot be used as baselines. New files must be tracked to be included. Git history frequency covers the most recent 100 commits by default and is unavailable in some shallow repositories. Generated, vendor, lock, sensitive-name, symlink, binary and oversized files are skipped. No file contents are printed. Metrics are line counts, net diff growth and commit frequency. Function complexity and semantic coupling are not measured.
+
+Findings are advisory by default. `check --strict` requires a base or baseline and fails only for growth meeting the configured threshold. Existing size and frequency alone never fail a check. Use `--config=FILE` for a repository-local JSON object with positive integer settings such as `{"maxLines":500,"growthLines":80,"historyCommits":100,"frequentChanges":10,"limit":30,"maxFiles":10000}`. JSON reports contain file metrics for baselines; findings and text output are limited by `limit`. Review affected callers and responsibilities before proposing incremental extraction. Follow the Clean Code contextual assessment and preserve security and tests. Ponytail by DietrichGebert inspired the reuse-first guidance; it is not installed or bundled.

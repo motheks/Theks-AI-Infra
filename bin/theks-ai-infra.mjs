@@ -3,6 +3,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { homedir } from 'node:os';
 import { realpathSync, readFileSync } from 'node:fs';
+import { architectureCommand, parseArchitectureArgs } from './architecture-guard.mjs';
 import { dependencies, packageSpec } from './dependencies.mjs';
 import { probeDatabase } from './database-probes.mjs';
 import { runnerCommand } from './runners.mjs';
@@ -29,6 +30,7 @@ export function compatible(version) {
 export function parseArgs(argv) {
   if (argv.length === 0 || argv.includes('--help') || argv.includes('-h')) return { command: 'help' };
   const [command, ...flags] = argv;
+  if (command === 'architecture') return parseArchitectureArgs(flags);
   if (command === 'run') {
     const [action,...opts]=flags;
     if (!['discover','init','migrate','test','seed','backup','deploy'].includes(action)) throw Error('Unknown runner action');
@@ -91,7 +93,8 @@ function runPackage(pkg, binary, args, options) {
 }
 
 function help() {
-  console.log(`Theks AI Infra v${VERSION}\nUsage: theks-ai-infra <install|update|doctor> [--setup-node] [--skills-only] [--dry-run]\n       theks-ai-infra <onboard|sync> [--run|--dry-run]\n       theks-ai-infra run <discover|init|migrate|test|seed|backup|deploy> [--plan] [--adapter=NAME]\n       theks-ai-infra configure [--dry-run]\n       theks-ai-infra security <scan|status>\n       theks-ai-infra security db-probe <postgres|mysql>\n       theks-ai-infra memory <plan|install|doctor> [--dry-run]\n\ninstall: install skills, Context Mode and global project workflow commands.\nupdate: update only Theks skills and reconcile Context Mode and commands.\nmemory: explicitly stage or verify the pinned AI Memory Linux/WSL release binary; no activation or hooks.\ndoctor: inspect versions, skills, commands and Context Mode without repair prompts.\nonboard/sync: show the project workflow; --run invokes OpenCode for a read-only proposal, without automatic approval. In Orca use /theks-onboard or /theks-sync to approve and apply a plan.\n--setup-node: explicit Linux/WSL user-scope Node 24 provisioning with NVM; may set default for new shells.\n--skills-only: omit Context Mode and command installation/diagnostics.\n--dry-run: show plan without making changes.\nRun as the coding-agent user, using public HTTPS (no SSH key required). No sudo.`);
+  console.log(`Theks AI Infra v${VERSION}\nUsage: theks-ai-infra <install|update|doctor> [--setup-node] [--skills-only] [--dry-run]\n       theks-ai-infra <onboard|sync> [--run|--dry-run]\n       theks-ai-infra run <discover|init|migrate|test|seed|backup|deploy> [--plan] [--adapter=NAME]\n       theks-ai-infra configure [--dry-run]\n       theks-ai-infra security <scan|status>\n       theks-ai-infra security db-probe <postgres|mysql>\n       theks-ai-infra architecture <scan|check|report> [--base=REF] [--baseline=FILE] [--config=FILE] [--changed|--path=PATH] [--json] [--strict]
+       theks-ai-infra memory <plan|install|doctor> [--dry-run]\n\ninstall: install skills, Context Mode and global project workflow commands.\nupdate: update only Theks skills and reconcile Context Mode and commands.\nmemory: explicitly stage or verify the pinned AI Memory Linux/WSL release binary; no activation or hooks.\ndoctor: inspect versions, skills, commands and Context Mode without repair prompts.\nonboard/sync: show the project workflow; --run invokes OpenCode for a read-only proposal, without automatic approval. In Orca use /theks-onboard or /theks-sync to approve and apply a plan.\n--setup-node: explicit Linux/WSL user-scope Node 24 provisioning with NVM; may set default for new shells.\n--skills-only: omit Context Mode and command installation/diagnostics.\n--dry-run: show plan without making changes.\nRun as the coding-agent user, using public HTTPS (no SSH key required). No sudo.`);
 }
 
 function plan(o) {
@@ -108,6 +111,7 @@ function plan(o) {
 async function main() {
   const o = parseArgs(process.argv.slice(2));
   if (o.command === 'help') return help();
+  if (o.command === 'architecture') { process.exitCode = architectureCommand(o.action, o); return; }
   console.log(`Theks AI Infra ${VERSION} | Node ${process.version}`);
   if (o.command === 'security' && o.action === 'db-probe') return console.log(JSON.stringify(probeDatabase(o.engine),null,2));
   if (o.command === 'run') return runnerCommand(o.action,o);

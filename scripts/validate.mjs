@@ -20,7 +20,7 @@ for (const dir of readdirSync(skills, { withFileTypes: true }).filter(d => d.isD
   }
 }
 const clean = join(skills, 'clean-code');
-if (!readFileSync(join(clean, 'SKILL.md'), 'utf8').includes('version: "3.2.0"')) errors.push('Clean Code version unexpected');
+if (!readFileSync(join(clean, 'SKILL.md'), 'utf8').includes('version: "3.3.0"')) errors.push('Clean Code version unexpected');
 if (readdirSync(join(clean, 'references')).filter(n => n.endsWith('.md')).length !== 26) errors.push('Clean Code references inventory differs from source');
 if (errors.length) { console.error(errors.join('\n')); process.exitCode = 1; }
 else console.log(`Validated ${names.size} skill definitions and Clean Code's 26 references.`);
