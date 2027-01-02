@@ -49,6 +49,8 @@ jobs:
         run: node scripts/pr-review.mjs
       - name: Validate skills and reference integrity
         run: node scripts/validate.mjs
+      - name: Architecture signals (advisory)
+        run: node bin/theks-ai-infra.mjs architecture scan
       - name: Run regression tests
         run: node --test
       - name: Check package contents without executing lifecycle scripts

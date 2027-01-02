@@ -26,6 +26,7 @@
   "scripts": {
     "test": "node --test",
     "validate": "node scripts/validate.mjs",
-    "review:check": "node scripts/pr-review.mjs"
+    "review:check": "node scripts/pr-review.mjs",
+    "architecture:check": "node bin/theks-ai-infra.mjs architecture check"
   }
 }

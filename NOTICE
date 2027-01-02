@@ -17,3 +17,8 @@ The project integrates or references independent tools including OpenCode,
 OpenAgentsControl, Vercel skills, Context Mode, Context7, NVM and AI Memory.
 Those projects are not owned by Theks AI Infra and retain their own licenses.
 This notice does not grant rights to third-party source, trademarks or services.
+
+Architecture guidance references Ponytail by DietrichGebert (MIT):
+https://github.com/DietrichGebert/ponytail
+This project independently implements general reuse and minimality principles;
+Ponytail is not installed or bundled.

@@ -17,3 +17,5 @@ metadata:
 - Delegate only when specialization, independence or safe parallelism provides real value. Give subagents concise scope and expected evidence; request compact structured results. Avoid competing edits to the same files, recursive delegation and repeated full context dumps. Required independent review for critical changes still applies.
 - Prefer existing tools over additional MCP installations; keep optional tools disabled unless justified. Use native stats to evaluate input, cache read/write, output, reasoning, steps and task success. Compare equivalent tasks/model and all child sessions; do not claim percentage savings from a single cache-hit number or estimate.
 - Preserve OAC context routing and approval gates. If an optimization tool fails, use a safe native fallback and disclose the limitation. Never allow token saving to override accuracy, regression reproduction, security or required tests.
+
+For the `clean-code` contextual assessment, retrieve only affected files, relevant consumers and tests first. Expand when evidence warrants it. Architecture Guard is optional and bounded; never omit necessary security or regression checks to save context.
