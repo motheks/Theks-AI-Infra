@@ -24,6 +24,7 @@ test('separates stable, prerelease, tag and commit channels', () => {
   assert.equal(selectRef('prerelease', [stable]), null);
   assert.equal(selectRef('tag', [{ name: 'v1.2.0' }]), 'v1.2.0');
   assert.equal(selectRef('commit', { sha: a }), a);
+  assert.equal(selectRef('commit', { sha: 'a'.repeat(64) }), 'a'.repeat(64));
   assert.throws(() => selectRef('tag', [{ name: 'x](https://evil)' }]));
 });
 
@@ -40,7 +41,7 @@ test('compares with explicit baseline and never advances it', async () => {
 test('deduplicates, updates and reopens the same managed issue', async () => {
   const results = [{ name: 'example', project, findings: [finding] }];
   const body = issueBody('example', project, [finding]);
-  let existing = { number: 7, body, state: 'open', user: { login: 'github-actions[bot]' } };
+  let existing = { number: 7, title: 'Upstream review: example', body, state: 'open', user: { login: 'github-actions[bot]' } };
   const writes = [];
   const request = async (path, options) => {
     if (!options) return existing ? [existing] : [];
@@ -57,9 +58,16 @@ test('deduplicates, updates and reopens the same managed issue', async () => {
   assert.equal(writes[1].method, 'POST');
 });
 
-test('rejects spoofed markers and fails closed on upstream failure', async () => {
-  await assert.rejects(syncIssues('owner/repo', [{ name: 'example', project, findings: [finding] }],
-    async () => [{ number: 1, body: '<!-- theks-upstream-monitor:example -->', user: { login: 'someone' } }]));
+test('ignores third-party markers, rejects duplicate bot issues and fails closed on upstream failure', async () => {
+  const results = [{ name: 'example', project, findings: [finding] }];
+  const spoof = { number: 1, title: 'Upstream review: example', body: '<!-- theks-upstream-monitor:example -->', user: { login: 'someone' } };
+  const bot = { ...spoof, user: { login: 'github-actions[bot]' } };
+  let posts = 0;
+  await syncIssues('owner/repo', results, async (path, options) => {
+    if (options) { posts++; return {}; } return [spoof];
+  });
+  assert.equal(posts, 1);
+  await assert.rejects(syncIssues('owner/repo', results, async () => [bot, { ...bot, number: 2 }]));
   let calls = 0;
   await assert.rejects(run(config, async () => { calls++; throw Error('secret-token'); }, 'owner/repo'),
     error => !error.message.includes('secret-token'));
