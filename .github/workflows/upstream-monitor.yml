@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   monitor:
-    if: github.ref == 'refs/heads/main'
+    if: github.repository == 'motheks/Theks-AI-Infra' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
