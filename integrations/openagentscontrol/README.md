@@ -15,3 +15,7 @@ With v0.3.0, use `/theks-onboard` and `/theks-sync` in the active OpenCode/Orca 
 This distribution includes guides and design templates, not live OAC modifications. There is no auto-generated agent config or scheduled drift check until the project-side integration is approved and tested.
 
 For v0.2.0, route `context-efficiency` to the orchestrator and applicable implementation/review agents; use bounded Context Mode tools only when actually available and permitted. Do not mandate a new MCP for every task or weaken approval gates. Keep the existing local context and skill routing, preserve useful cache, and compare equivalent tasks before/after. The global CLI does not edit local agent definitions.
+
+## Verify permission precedence
+
+On the installed host and version, consult its permission documentation and verify how catch-all rules interact with specific exceptions. Test one benign allowed action and one denied action in the actual runtime before relying on the profile. Upstream changed rule ordering in [OpenAgentsControl #369](https://github.com/darrenhinde/OpenAgentsControl/pull/369); precedence can vary by host/version. Keep existing profiles unchanged until verified.
