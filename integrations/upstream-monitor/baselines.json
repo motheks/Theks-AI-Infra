@@ -7,12 +7,12 @@
         "commit": {
           "ref": "c01848810e995f356b91dfcf5d1d24fa8c5dda67",
           "observedAt": "2027-01-02",
-          "reviewedAt": null
+          "reviewedAt": "2027-01-02"
         },
         "stable": {
           "ref": "v5.4.0",
           "observedAt": "2027-01-02",
-          "reviewedAt": null
+          "reviewedAt": "2027-01-02"
         }
       }
     },
@@ -22,7 +22,7 @@
         "commit": {
           "ref": "f76e30c0d596d5302d4dba794e537b6df2e81c18",
           "observedAt": "2027-01-02",
-          "reviewedAt": null
+          "reviewedAt": "2027-01-02"
         }
       }
     },
@@ -32,7 +32,7 @@
         "commit": {
           "ref": "07af3b791e0a6ff2583608ea34e44edf28928448",
           "observedAt": "2027-01-02",
-          "reviewedAt": null
+          "reviewedAt": "2027-01-02"
         }
       }
     },
@@ -42,7 +42,7 @@
         "commit": {
           "ref": "1ed1dd88d14ce0a4e32b458b6817cdda6f6b1590",
           "observedAt": "2027-01-02",
-          "reviewedAt": null
+          "reviewedAt": "2027-01-02"
         }
       }
     },
@@ -52,7 +52,7 @@
         "commit": {
           "ref": "d39719a60cc463f507bec94c362b15b2bdd08a4e",
           "observedAt": "2027-01-02",
-          "reviewedAt": null
+          "reviewedAt": "2027-01-02"
         }
       }
     }
