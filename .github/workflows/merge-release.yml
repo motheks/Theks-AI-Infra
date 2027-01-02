@@ -20,10 +20,26 @@ jobs:
     timeout-minutes: 10
     steps:
       # Only the trusted default-branch revision is checked out.
+      - name: Select Git object format for trusted revision
+        id: git_format
+        shell: bash
+        run: |
+          if [[ "$GITHUB_SHA" =~ ^[0-9a-f]{64}$ ]]; then
+            echo "format=sha256" >> "$GITHUB_OUTPUT"
+          elif [[ "$GITHUB_SHA" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "format=sha1" >> "$GITHUB_OUTPUT"
+          else
+            echo 'Unsupported event commit identifier' >&2
+            exit 1
+          fi
       - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        env:
+          GIT_DEFAULT_HASH: ${{ steps.git_format.outputs.format }}
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
+      - name: Verify trusted checkout revision
+        run: test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
       - uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349 # v2
         id: app
         with:
