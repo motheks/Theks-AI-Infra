@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.9.1](https://github.com/motheks/Theks-AI-Infra/compare/v0.9.0...v0.9.1) (2027-01-02)
+
+
+### Bug Fixes
+
+* authenticate dependency proposal workflows with release App ([#27](https://github.com/motheks/Theks-AI-Infra/issues/27)) ([5b7bc5b](https://github.com/motheks/Theks-AI-Infra/commit/5b7bc5b23cae4667f98bb025ae46717c6d9e2ce520f28b864a4873399f07a5b8))
+* checkout trusted main ref for release merge ([#31](https://github.com/motheks/Theks-AI-Infra/issues/31)) ([c86113d](https://github.com/motheks/Theks-AI-Infra/commit/c86113d8d4975431329d6474f42dc8441c68ec664a00ee741aae8543c2bf2d64))
+
 ## [0.9.0](https://github.com/motheks/Theks-AI-Infra/compare/v0.8.0...v0.9.0) (2027-01-02)
 
 
