@@ -103,3 +103,13 @@ test('changed head, changed base, non-strict rules and failed CI prevent merge',
     assert.equal(calls.some(c => c.method === 'PUT'), false, option);
   }
 });
+
+test('privileged checkout uses the trusted main ref and verifies the event SHA before issuing a token', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const workflow = await readFile(new URL('../.github/workflows/merge-release.yml', import.meta.url), 'utf8');
+  assert.match(workflow, /ref: refs\/heads\/main\n\s+persist-credentials: false/);
+  assert.match(workflow, /GIT_DEFAULT_HASH: \$\{\{ steps\.git_format\.outputs\.format \}\}/);
+  const verify = workflow.indexOf('test "$(git rev-parse HEAD)" = "$GITHUB_SHA"');
+  const token = workflow.indexOf('uses: actions/create-github-app-token@');
+  assert.ok(verify >= 0 && token > verify);
+});
