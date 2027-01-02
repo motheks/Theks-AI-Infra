@@ -22,7 +22,7 @@ Commit drift is a triage signal. It may be unrelated to our integration and requ
 2. Luna implements only the approved changes on a branch, runs relevant tests and submits a PR for Sol's review. No dependency update is implied.
 3. After the review, explicitly update the relevant `ref` to the exact reviewed reference and set `reviewedAt` to the review date in a reviewed PR. Update `observedAt` if recording a new observation. Merge manually. Close the issue when the baseline change is merged. If a still-unresolved issue is closed, the next run reopens it.
 
-Run locally without writes with `node scripts/upstream-monitor.mjs`. Public API rate limits apply. Run tests with `node --test tests/upstream-monitor.test.mjs`. Issue mode is reserved for the scheduled/manual workflow using the existing repository token. It only runs on `main`, with contents read and issues write permissions. No additional secrets are required. The workflow serializes runs; conflicting issue markers and incomplete pagination fail for manual inspection.
+Run locally without writes with `node scripts/upstream-monitor.mjs`. Public API rate limits apply. Run tests with `node --test tests/upstream-monitor.test.mjs`. Issue mode is reserved for the scheduled/manual workflow using the existing repository token. It only runs on `main`, with contents read and issues write permissions. Public upstream requests omit the token; only repository issue requests use it. No additional secrets are required. The workflow serializes runs; duplicate bot-managed issues and incomplete pagination fail for manual inspection. Third-party markers are ignored.
 
 ## Channels and failures
 
